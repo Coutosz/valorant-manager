@@ -1,0 +1,93 @@
+// =====================================================================
+//  ÁUDIO 2: três modos de trilha
+//  - lofi: trilha calma gerada (padrão)
+//  - hino: hino épico original, gerado ao vivo (tambores, metais e coro)
+//  - arquivo: uma música escolhida pelo usuário, em loop (fica só no navegador)
+// =====================================================================
+CFG.audio.modo = CFG.audio.modo || 'lofi';
+const _scheduleLofi = scheduleBar;
+
+// ---------------- hino épico (original) ----------------
+// Ré menor, 92 BPM. Progressão heroica i - VI - III - VII (Dm - Bb - F - C)
+const HINO = { bpm: 92, prog: [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]] };
+const hinoBeat = () => 60 / HINO.bpm;
+function saw(dest, f, t, d, v, lp) { tone(dest, { f, t, d, type: 'sawtooth', v, a: 0.04, r: Math.min(0.5, d * 0.5), lp }); }
+function tambor(dest, t, forte) { tone(dest, { f: forte ? 70 : 95, t, d: 0.5, v: forte ? 0.32 : 0.18, a: 0.004, r: 0.45, slide: 0.4 }); noise(dest, { t, d: 0.12, v: forte ? 0.05 : 0.025, hp: 400 }); }
+function scheduleHino(t) {
+  const m = AUDIO.music, b = hinoBeat(), bar = b * 4, rel = t - AUDIO.ctx.currentTime, n = AUDIO.bar, ch = HINO.prog[n % 4];
+  const secao = Math.floor(n / 8) % 4;      // 0 intro, 1 build, 2 refrão, 3 respiro
+  // cordas graves sustentadas
+  ch.forEach(k => saw(m, mtof(k - 12), rel, bar * 1.02, 0.022, 700));
+  // coro (senoides levemente desafinadas)
+  if (secao >= 1) ch.forEach((k, i) => [0, 0.08].forEach(dt => tone(m, { f: mtof(k + 12) * (1 + dt / 100), t: rel, d: bar, type: 'sine', v: 0.018, a: 0.8, r: 1.2 })));
+  // tambores: pulso de guerra
+  for (let i = 0; i < 4; i++) tambor(m, rel + i * b, i === 0 || (secao === 2 && i === 2));
+  if (secao === 2) for (let i = 0; i < 8; i++) noise(m, { t: rel + i * b / 2 + b / 4, d: 0.06, v: 0.02, hp: 2500 });
+  if (n % 8 === 7) for (let i = 0; i < 8; i++) noise(m, { t: rel + 2 * b + i * b / 4, d: 0.08, v: 0.012 + i * 0.004, hp: 1500 });   // virada
+  // metais (stabs) e melodia heroica no refrão
+  if (secao >= 1) [0, 1.5, 2].forEach(x => ch.forEach(k => saw(m, mtof(k), rel + x * b, b * 0.45, 0.016, 1800)));
+  if (secao === 2) { const mel = [ch[2] + 12, ch[1] + 12, ch[0] + 12, ch[1] + 12]; mel.forEach((k, i) => saw(m, mtof(k), rel + i * b, b * 0.9, 0.02, 2600)); }
+  // arpejo de abertura
+  if (secao === 0 || secao === 3) for (let i = 0; i < 8; i++) tone(m, { f: mtof(ch[i % 3] + 24), t: rel + i * b / 2, d: 0.4, type: 'triangle', v: 0.022, a: 0.005, r: 0.35 });
+  AUDIO.bar++;
+  return bar;
+}
+
+// ---------------- música do usuário (IndexedDB) ----------------
+function idb() { return new Promise((ok, err) => { const r = indexedDB.open('vm_audio', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => err(r.error); }); }
+async function salvarMusica(file) { const db = await idb(); return new Promise(ok => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put({ blob: file, nome: file.name }, 'tema'); tx.oncomplete = ok; }); }
+async function lerMusica() { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('f').objectStore('f').get('tema'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; } }
+async function tocarArquivo() {
+  const rec = await lerMusica();
+  if (!rec) { toast('Escolha um arquivo de música primeiro'); return false; }
+  if (AUDIO.el) AUDIO.el.pause();
+  AUDIO.el = new Audio(URL.createObjectURL(rec.blob));
+  AUDIO.el.loop = true; AUDIO.el.volume = Math.min(1, CFG.audio.music * 1.6);
+  try { await AUDIO.el.play(); } catch (e) { return false; }
+  CFG.audio.arquivoNome = rec.nome; lsSet('vm_cfg', CFG);
+  return true;
+}
+async function escolherMusica(input) {
+  const f = input.files[0]; if (!f) return;
+  if (!/^audio\//.test(f.type)) { toast('Escolha um arquivo de áudio (mp3, ogg, wav...)'); return; }
+  await salvarMusica(f);
+  CFG.audio.arquivoNome = f.name; trocarModo('arquivo');
+}
+
+// ---------------- controle ----------------
+musicStart = function () {
+  if (!CFG.audio.on) return;
+  if (CFG.audio.modo === 'arquivo') { AUDIO.playing = true; tocarArquivo().then(ok => { if (!ok) { AUDIO.playing = false; } }); return; }
+  if (!audioInit() || AUDIO.playing) return;
+  if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume();
+  AUDIO.playing = true; AUDIO.bar = 0; AUDIO.next = AUDIO.ctx.currentTime + 0.1;
+  const loop = () => {
+    while (AUDIO.next < AUDIO.ctx.currentTime + 1.5) {
+      if (CFG.audio.modo === 'hino') AUDIO.next += scheduleHino(AUDIO.next);
+      else { _scheduleLofi(AUDIO.next); AUDIO.next += BEAT * 4; }
+    }
+  };
+  loop(); AUDIO.timer = setInterval(loop, 400);
+};
+musicStop = function () { AUDIO.playing = false; clearInterval(AUDIO.timer); if (AUDIO.el) AUDIO.el.pause(); };
+function trocarModo(m) {
+  CFG.audio.modo = m; lsSet('vm_cfg', CFG);
+  musicStop();
+  if (AUDIO.music && AUDIO.ctx) { AUDIO.music.gain.setValueAtTime(0, AUDIO.ctx.currentTime); AUDIO.music.gain.setTargetAtTime(CFG.audio.music, AUDIO.ctx.currentTime + 0.3, 0.3); }
+  if (CFG.audio.on) setTimeout(musicStart, 120);
+  document.querySelectorAll('.audio-pop').forEach(el => el.outerHTML = audioPop());
+}
+const _audioVolFile = audioVol;
+audioVol = function (kind, v) { _audioVolFile(kind, v); if (kind === 'music' && AUDIO.el) AUDIO.el.volume = Math.min(1, +v * 1.6); };
+const _audioToggle2 = audioToggle;
+audioToggle = function () { _audioToggle2(); if (!CFG.audio.on && AUDIO.el) AUDIO.el.pause(); };
+function audioPop() {
+  const m = CFG.audio.modo;
+  return `<div class="audio-pop"><label>Música<input type="range" min="0" max="0.8" step="0.05" value="${CFG.audio.music}" oninput="audioVol('music',this.value)"></label><label>Efeitos<input type="range" min="0" max="1" step="0.05" value="${CFG.audio.sfx}" oninput="audioVol('sfx',this.value)"></label>
+  <div class="seg modo">${[['lofi', 'Lo-fi'], ['hino', 'Hino épico'], ['arquivo', 'Minha música']].map(([k, n]) => `<button class="${m === k ? 'on' : ''}" onclick="${k === 'arquivo' && !CFG.audio.arquivoNome ? "document.getElementById('musicfile').click()" : `trocarModo('${k}')`}">${n}</button>`).join('')}</div>
+  <label class="upl" style="justify-content:center">${ic('upload', 'sm')} ${CFG.audio.arquivoNome ? 'Trocar arquivo' : 'Escolher arquivo de música'}<input id="musicfile" type="file" accept="audio/*" hidden onchange="escolherMusica(this)"></label>
+  <small>${m === 'arquivo' && CFG.audio.arquivoNome ? 'Tocando em loop: ' + esc(CFG.audio.arquivoNome) : m === 'hino' ? 'Hino original gerado ao vivo' : 'Trilha lo-fi gerada ao vivo'}</small></div>`;
+}
+audioCtl = function () {
+  return `<div class="audio-ctl"><button class="iconbtn audio-btn ${CFG.audio.on ? 'on' : ''}" title="Música e sons" onclick="audioToggle()">${ic('mic')}</button>${audioPop()}</div>`;
+};

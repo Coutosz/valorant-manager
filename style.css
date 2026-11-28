@@ -694,3 +694,6 @@ body{background:#0c0f15}
 .gchip.w{color:var(--win);border-color:rgba(47,212,138,.5)}
 .gchip.l{color:var(--loss);border-color:rgba(255,70,85,.5)}
 .opt.locked{opacity:.45}
+
+.audio-pop .seg.modo{display:flex}.audio-pop .seg.modo button{flex:1;padding:7px 6px;font-size:11px;letter-spacing:.08em}
+.audio-pop{min-width:260px}
