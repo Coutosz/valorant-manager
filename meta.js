@@ -1,7 +1,8 @@
 // =====================================================================
 //  META, COMPS, MAESTRIA DE AGENTES E IGL
 // =====================================================================
-const TIER_BONUS = { S: 3, A: 1.5, B: 0, C: -1.5 };
+const TIER_BONUS = { S: 3, A: 1.8, B: 0.6, C: 0, D: -1.2, F: -2.5 };
+const TIERS = ['S', 'A', 'B', 'C', 'D', 'F'];
 const ALL_AGENTS = Object.values(AGENTS).flat();
 
 // ---------------- maestria de agentes ----------------
@@ -54,7 +55,7 @@ function iglValue(t, players) {
 function tierFromScore(score) {
   const order = ALL_AGENTS.slice().sort((a, b) => (score[b] || 0) - (score[a] || 0));
   const tier = {};
-  order.forEach((a, i) => tier[a] = i < 5 ? 'S' : i < 12 ? 'A' : i < 20 ? 'B' : 'C');
+  order.forEach((a, i) => tier[a] = i < 4 ? 'S' : i < 9 ? 'A' : i < 15 ? 'B' : i < 21 ? 'C' : i < 26 ? 'D' : 'F');
   return tier;
 }
 function genComp(R, score, avoid) {
@@ -75,8 +76,11 @@ function genComp(R, score, avoid) {
   }
   return null;
 }
-function newMeta(first) {
-  const R = srand(hash('meta' + S.season + S.man.name));
+// um patch novo antes de cada evento (Kickoff, Masters, Stages, Champions)
+function newMeta(first, evento) {
+  evento = evento || 'Kickoff';
+  S.patchN = (S.patchN || 0) + 1;
+  const R = srand(hash('meta' + S.season + S.man.name + evento + S.patchN));
   let score = {};
   const changes = [];
   if (first || !S.meta) {
@@ -86,8 +90,9 @@ function newMeta(first) {
     score = { ...S.meta.score };
     // patch: alguns agentes sobem, outros caem
     const shuffled = ALL_AGENTS.slice().sort(() => R() - 0.5);
-    shuffled.slice(0, 4).forEach(a => { score[a] = Math.round(score[a] * 0.45); changes.push({ a, d: -1 }); });
-    shuffled.slice(4, 8).forEach(a => { score[a] = Math.round(score[a] + 18 + R() * 25); changes.push({ a, d: 1 }); });
+    // nerfs pesados e buffs grandes: um agente pode ir de F para A de um evento para o outro
+    shuffled.slice(0, 5).forEach(a => { score[a] = Math.round(score[a] * 0.2); changes.push({ a, d: -1 }); });
+    shuffled.slice(5, 10).forEach(a => { score[a] = Math.round(score[a] + 30 + R() * 35); changes.push({ a, d: 1 }); });
     for (const a of ALL_AGENTS) score[a] = Math.max(1, Math.round(score[a] * (0.8 + R() * 0.4)));
   }
   const tier = tierFromScore(score);
@@ -98,10 +103,12 @@ function newMeta(first) {
     for (let i = 0; i < 3; i++) { const c = genComp(R, score, keys); if (c) { keys.push(c.join()); list.push({ a: c, pct: [26, 17, 11][i] + Math.round(R() * 6) }); } }
     comps[m] = list;
   }
-  S.meta = { season: S.season, patch: `${String(S.season).slice(2)}.0${1 + Math.floor(R() * 4)}`, score, tier, comps, changes };
+  const prev = S.meta ? S.meta.tier : null;
+  S.meta = { season: S.season, evento, patch: `${String(S.season).slice(2)}.${String(S.patchN).padStart(2, '0')}`, score, tier, comps, changes, prev };
   const top = ALL_AGENTS.filter(a => tier[a] === 'S').map(agentName).join(', ');
-  if (first) news(`📋 Meta da temporada ${S.season} (patch ${S.meta.patch}): as comps do VCT 2026 seguem valendo. Agentes tier S: ${top}.`, 'hot');
-  else news(`📋 PATCH ${S.meta.patch}: ${changes.filter(c => c.d > 0).map(c => agentName(c.a)).join(', ')} ficaram mais fortes; ${changes.filter(c => c.d < 0).map(c => agentName(c.a)).join(', ')} foram nerfados. Tier S agora: ${top}.`, 'hot');
+  const flop = ALL_AGENTS.filter(a => tier[a] === 'F').map(agentName).join(', ');
+  if (first) news(`📋 Meta do ${evento} ${S.season} (patch ${S.meta.patch}): as comps do VCT 2026 seguem valendo. Tier S: ${top}. Tier F: ${flop}.`, 'hot');
+  else news(`📋 PATCH ${S.meta.patch} para o ${evento}: ${changes.filter(c => c.d > 0).map(c => agentName(c.a)).join(', ')} ficaram mais fortes; ${changes.filter(c => c.d < 0).map(c => agentName(c.a)).join(', ')} foram nerfados. Tier S: ${top}. Tier F: ${flop}.`, 'hot');
 }
 
 // ---------------- escolha de comp ----------------
@@ -146,8 +153,17 @@ recordMap = function (fx, sim) {
 };
 const _startSeason = startSeason;
 startSeason = function (first) {
-  if (!S.meta || S.meta.season !== S.season) newMeta(!S.meta);
+  if (!S.meta || S.meta.season !== S.season) newMeta(!S.meta, 'Kickoff');
   _startSeason(first);
+};
+const _ensureMeta = ensureFixtures;
+ensureFixtures = function (w) {
+  const nova = !S.fixtures[w];
+  if (nova && typeof phaseKey === 'function' && S.meta && S.week >= 1) {
+    const k = phaseKey(w);
+    if (['M1', 'S1', 'M2', 'S2', 'CH'].includes(k) && w === PH[k].from && S.meta.evento !== PH[k].name) newMeta(false, PH[k].name);
+  }
+  return _ensureMeta(w);
 };
 const _weekEnd = weekEnd;
 weekEnd = function () { _weekEnd(); agentTrainingWeek(); };

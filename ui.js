@@ -484,17 +484,17 @@ const SCREENS = {
 
   meta() {
     const M = S.meta, me = myTeam();
-    const tiers = ['S', 'A', 'B', 'C'];
-    const tierRows = tiers.map(tr => `<div class="tierrow"><span class="tierlbl t-${tr}">${tr}</span><div class="tierags">${ROLES.filter(r => AGENTS[r]).map(r => ALL_AGENTS.filter(a => M.tier[a] === tr && roleOfAgent(a) === r).map(a => `<span class="tierag" title="${agentName(a)} · ${r}">${agIcon(a)}<small>${agentName(a)}</small></span>`).join('')).join('')}</div></div>`).join('');
+    const tiers = TIERS;
+    const tierRows = tiers.map(tr => `<div class="tierrow"><span class="tierlbl t-${tr}">${tr}</span><div class="tierags">${ROLES.filter(r => AGENTS[r]).map(r => ALL_AGENTS.filter(a => M.tier[a] === tr && roleOfAgent(a) === r).map(a => `<span class="tierag" title="${agentName(a)} · ${r}">${agIcon(a)}<small>${agentName(a)}</small>${M.prev && M.prev[a] && M.prev[a] !== tr ? `<span class="was">era ${M.prev[a]}</span>` : ''}</span>`).join('')).join('')}</div></div>`).join('');
     const maps = S.pool.map(m => {
       const ch = compChoices(me, m), best = ch.slice().sort((a, b) => b.value - a.value)[0];
       return `<section class="panel s6"><div class="mt dis" style="--mbg:${mapBg(m)};height:70px"><span class="ms">${(M.comps[m] || [])[0] && M.comps[m][0].real ? 'Comps reais · VCT 2026 Stage 2' : 'Meta do patch ' + M.patch}</span><span class="mn">${m}</span></div>
         <div class="pb tight">${(M.comps[m] || []).map((c, i) => `<div class="metacomp"><span class="pos ${i === 0 ? 'q' : ''}">${i + 1}</span>${compIcons(c.a, 'l')}<span class="roles">${ROLES.filter(r => AGENTS[r]).map(r => { const n = c.a.filter(a => roleOfAgent(a) === r).length; return n ? `<span class="role-${r}" title="${r}">${ic(r, 'sm')}${n > 1 ? '×' + n : ''}</span>` : ''; }).join('')}</span><b class="pct">${c.pct}%</b></div>`).join('')}
         ${best ? `<div class="hint" style="margin-top:10px">Melhor encaixe do seu time: ${compIcons(best.agents)} <b>${best.label}</b> · maestria média ${Math.round(best.mast)}</div>` : ''}</div></section>`;
     }).join('');
-    return `<div class="page-head"><div><div class="eyebrow">Temporada ${S.season} · Patch ${M.patch}</div><h1 class="h-xl">Meta</h1></div>
+    return `<div class="page-head"><div><div class="eyebrow">Temporada ${S.season} · Patch ${M.patch} · válido para o ${esc(M.evento || 'Kickoff')}</div><h1 class="h-xl">Meta</h1></div>
       ${M.changes && M.changes.length ? `<div class="row wrap">${M.changes.map(c => `<span class="agchip ${c.d > 0 ? 'buff' : 'nerf'}">${agIcon(c.a)} ${agentName(c.a)} ${c.d > 0 ? '▲ buff' : '▼ nerf'}</span>`).join('')}</div>` : ''}</div>
-    <div class="grid12"><section class="panel s12"><div class="ph"><h3>Tier list de agentes</h3><span class="meta">S: +bônus em partida · C: penalidade · muda a cada temporada</span></div><div class="pb">${tierRows}</div></section>${maps}</div>`;
+    <div class="grid12"><section class="panel s12"><div class="ph"><h3>Tier list de agentes</h3><span class="meta">S dá bônus em partida, F dá penalidade · patch novo a cada evento</span></div><div class="pb">${tierRows}</div></section>${maps}</div>`;
   },
 
   fotos() {
