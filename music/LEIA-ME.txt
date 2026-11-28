@@ -1,0 +1,3 @@
+Coloque aqui a sua música de tema (ex.: o instrumental do Champions que você tiver) com o nome tema.mp3.
+O jogo toca esse arquivo em loop no modo "Minha música".
+Esta pasta não vai para o GitHub (está no .gitignore), porque músicas têm direitos autorais.

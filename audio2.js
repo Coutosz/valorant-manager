@@ -37,14 +37,31 @@ function scheduleHino(t) {
 function idb() { return new Promise((ok, err) => { const r = indexedDB.open('vm_audio', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => err(r.error); }); }
 async function salvarMusica(file) { const db = await idb(); return new Promise(ok => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put({ blob: file, nome: file.name }, 'tema'); tx.oncomplete = ok; }); }
 async function lerMusica() { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('f').objectStore('f').get('tema'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; } }
+// música colocada na pasta music/ do projeto (ex.: music/tema.mp3), que não vai para o GitHub
+const TEMA_LOCAL = ['music/tema.mp3', 'music/tema.ogg', 'music/tema.m4a', 'music/tema.wav'];
+function acharTemaLocal() {
+  return new Promise(ok => {
+    let i = 0;
+    const tenta = () => {
+      if (i >= TEMA_LOCAL.length) return ok(null);
+      const src = TEMA_LOCAL[i++], a = new Audio();
+      a.preload = 'metadata';
+      a.onloadedmetadata = () => ok(src);
+      a.onerror = tenta;
+      a.src = src;
+    };
+    tenta();
+  });
+}
 async function tocarArquivo() {
   const rec = await lerMusica();
-  if (!rec) { toast('Escolha um arquivo de música primeiro'); return false; }
+  const local = rec ? null : await acharTemaLocal();
+  if (!rec && !local) { toast('Coloque sua música em music/tema.mp3 ou escolha um arquivo'); return false; }
   if (AUDIO.el) AUDIO.el.pause();
-  AUDIO.el = new Audio(URL.createObjectURL(rec.blob));
+  AUDIO.el = new Audio(rec ? URL.createObjectURL(rec.blob) : local);
   AUDIO.el.loop = true; AUDIO.el.volume = Math.min(1, CFG.audio.music * 1.6);
   try { await AUDIO.el.play(); } catch (e) { return false; }
-  CFG.audio.arquivoNome = rec.nome; lsSet('vm_cfg', CFG);
+  CFG.audio.arquivoNome = rec ? rec.nome : local.split('/').pop(); lsSet('vm_cfg', CFG);
   return true;
 }
 async function escolherMusica(input) {
@@ -71,7 +88,7 @@ musicStart = function () {
 };
 musicStop = function () { AUDIO.playing = false; clearInterval(AUDIO.timer); if (AUDIO.el) AUDIO.el.pause(); };
 function trocarModo(m) {
-  CFG.audio.modo = m; lsSet('vm_cfg', CFG);
+  CFG.audio.modo = m; CFG.audio.modoEscolhido = true; lsSet('vm_cfg', CFG);
   musicStop();
   if (AUDIO.music && AUDIO.ctx) { AUDIO.music.gain.setValueAtTime(0, AUDIO.ctx.currentTime); AUDIO.music.gain.setTargetAtTime(CFG.audio.music, AUDIO.ctx.currentTime + 0.3, 0.3); }
   if (CFG.audio.on) setTimeout(musicStart, 120);
@@ -91,3 +108,12 @@ function audioPop() {
 audioCtl = function () {
   return `<div class="audio-ctl"><button class="iconbtn audio-btn ${CFG.audio.on ? 'on' : ''}" title="Música e sons" onclick="audioToggle()">${ic('mic')}</button>${audioPop()}</div>`;
 };
+
+// se existir music/tema.* e o usuário ainda não escolheu um modo, o tema passa a ser a trilha padrão
+acharTemaLocal().then(src => {
+  if (!src) return;
+  CFG.audio.temaLocal = src;
+  if (!CFG.audio.arquivoNome) CFG.audio.arquivoNome = src.split('/').pop();
+  if (!CFG.audio.modoEscolhido) { CFG.audio.modo = 'arquivo'; if (AUDIO.playing) { musicStop(); musicStart(); } }
+  lsSet('vm_cfg', CFG);
+});
