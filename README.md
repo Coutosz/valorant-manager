@@ -9,7 +9,10 @@ Feito em **HTML, CSS e JavaScript puro**, sem frameworks.
 - Veto de mapas, escolha de composição por mapa e partida "ao vivo" com narração
 - Meta por temporada: tier list de agentes e comps reais da VCT 2026; um patch aleatório muda o meta a cada ano
 - Maestria e treino de agentes, IGL de cada time e 6 perfis de técnico com sistema de karma
-- Mercado de transferências, contratos, finanças, co-stream com streamers, playoffs, Champions, acesso e rebaixamento
+- Temporada oficial da VCT: Kickoff → Masters Santiago → Stage 1 → Masters London → Stage 2 → Champions (16 times, com Championship Points)
+- Estilo individual de cada jogador (entry kamikaze, isca, lurker agressivo/passivo, âncora, smoke agressivo/passivo, suporte...) e traços (clutcher, trader, sangue frio)
+- Atributos coletivos do time (trade, comunicação, execução, padrões, vantagem, desvantagem, pós-plant, retake, anti-eco, adaptação) treinados em scrims
+- Mercado de transferências, contratos, finanças, co-stream com streamers, acesso e rebaixamento
 
 ## Como rodar
 Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
@@ -25,6 +28,9 @@ Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
 | `game.js` | Carreira: calendário, ligas, mercado, finanças, temporadas |
 | `meta.js` | Meta, comps, maestria de agentes e IGL |
 | `coach.js` | Perfis de técnico e karma |
+| `calendar.js` | Calendário oficial da VCT, chaves e Championship Points |
+| `playstyle.js` | Estilos de jogo, atributos coletivos e scrims |
+| `ui-season.js` | Telas de scrims e competições |
 | `ui.js` / `style.css` | Interface |
 
 Projeto de fã, sem vínculo com a Riot Games. Dados de elencos e estatísticas: VLR.gg.
