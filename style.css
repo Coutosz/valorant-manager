@@ -636,7 +636,8 @@ body{background:#0c0f15}
 .audio-pop input{width:110px;padding:0;accent-color:var(--acc)}
 .audio-pop small{color:var(--dim);font-size:11px}
 .audio-float{position:fixed;right:22px;top:18px;z-index:20}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* a vitrine da tela inicial anima sempre: foi pedida de propósito e fica só no fundo */
+@media (prefers-reduced-motion:reduce){*:not(#bg .vitrine,#bg .vitrine *){animation:none!important;transition:none!important}}
 
 /* conversas, química e coletiva */
 .talkbox{border-left:3px solid var(--gold);background:rgba(255,201,77,.05);padding:10px 12px;margin:4px 0 8px}
@@ -734,3 +735,64 @@ body{background:#0c0f15}
 .audio-ctl.open .audio-pop{display:flex}
 .audio-ctl.open .audio-btn{border-color:var(--txt)}
 .audio-pop>.btn{width:100%;letter-spacing:.1em}
+
+/* ---------- vitrine de estrelas (tela inicial) ---------- */
+@property --vt{syntax:'<color>';inherits:true;initial-value:#ff4655}
+#bg .art.vitrine{--team:var(--vt);transition:--vt .9s ease}
+@media (max-width:1400px){#bg .art.vitrine{opacity:.88}}
+#bg .vt-stage{position:absolute;inset:0}
+#bg .vt-slide,#bg .vt-slice{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:max(10vh,74px);pointer-events:none}
+#bg .vt-slide{will-change:transform,opacity,filter}
+#bg .vt-slide img{width:96%;height:auto;max-height:min(66vh,600px);object-fit:contain;object-position:center top;transform-origin:50% 30%;filter:drop-shadow(0 30px 60px rgba(0,0,0,.7)) contrast(1.06) saturate(1.08);mask-image:linear-gradient(180deg,#000 62%,transparent 97%),linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%);mask-composite:intersect;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 97%),linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%);-webkit-mask-composite:source-in;animation:vtKb var(--hold,5.6s) linear forwards}
+#bg .vt-slide.in{animation:vtIn .85s cubic-bezier(.16,.84,.24,1) both}
+#bg .vt-slide.out{animation:vtOut .5s cubic-bezier(.6,0,.8,.4) both}
+/* fatias de glitch: duas faixas da foto tremem de lado na entrada */
+#bg .vt-slice{opacity:0}
+#bg .vt-slice.a{clip-path:inset(24% 0 60% 0);filter:drop-shadow(7px 0 0 rgba(0,229,255,.75))}
+#bg .vt-slice.b{clip-path:inset(52% 0 33% 0);filter:drop-shadow(-7px 0 0 rgba(255,70,85,.8))}
+#bg .vt-slide.in .vt-slice.a{animation:vtSliceA .5s .08s steps(1,end) both}
+#bg .vt-slide.in .vt-slice.b{animation:vtSliceB .5s .16s steps(1,end) both}
+/* faixa diagonal na cor do time */
+#bg .vt-wipe{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#bg .vt-wipe i{position:absolute;top:-20%;bottom:-20%;left:0;width:85%;background:linear-gradient(90deg,var(--wc,#ff4655),color-mix(in srgb,var(--wc,#ff4655) 55%,#fff));transform:translateX(180%) skewX(-16deg)}
+#bg .vt-wipe i+i{background:linear-gradient(90deg,#f3efe9 0 7%,transparent 7%)}
+#bg .vt-wipe.go i{animation:vtWipe .9s cubic-bezier(.75,0,.25,1) both}
+#bg .vt-wipe.go i+i{animation-delay:-.06s}
+/* logo e nome do time */
+#bg .vt-logos .alogo{animation:vtLogoIn .9s ease both}
+#bg .vt-logos .alogo.out{animation:vtLogoOut .5s ease both}
+#bg .vt-names .aname{animation:vtNameIn .9s cubic-bezier(.2,.8,.2,1) both}
+#bg .vt-names .aname.out{animation:vtFadeOut .4s ease both}
+/* legenda da estrela */
+#bg .vt-cap{position:absolute;right:3vw;bottom:9vh;z-index:3;text-align:right;font-family:var(--fh);text-transform:uppercase}
+#bg .vt-cap.out{animation:vtCapOut .3s ease both}
+#bg .vt-eb{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:12px;letter-spacing:.24em;color:rgba(255,255,255,.62);animation:vtUp .5s .3s both}
+#bg .vt-eb i{width:26px;height:2px;background:var(--vt)}
+#bg .vt-nick{display:block;padding-right:.12em;margin:6px -.12em 8px 0;font-size:clamp(36px,4.4vw,64px);font-weight:900;font-style:italic;line-height:1;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.6);animation:vtReveal .65s .4s cubic-bezier(.2,.8,.2,1) both}
+#bg .vt-line{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:12px;letter-spacing:.18em;color:rgba(255,255,255,.72);animation:vtUp .5s .6s both}
+#bg .vt-line .flagi{width:20px;height:14px}
+#bg .vt-stats{display:flex;justify-content:flex-end;gap:16px;margin-top:10px;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.5);animation:vtUp .5s .72s both}
+#bg .vt-stats b{color:#fff;font-size:16px;letter-spacing:.04em;margin-left:4px}
+/* contador e barra de tempo */
+#bg .vt-prog{position:absolute;right:3vw;bottom:4.5vh;z-index:3;display:flex;align-items:center;gap:12px;font-family:var(--fh);font-weight:700;font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,.55)}
+#bg .vt-bar{width:130px;height:2px;background:rgba(255,255,255,.15);overflow:hidden}
+#bg .vt-bar i{display:block;height:100%;background:var(--vt);transform-origin:left;transform:scaleX(0)}
+#bg .vt-bar i.run{animation:vtProg var(--hold,5.6s) linear forwards}
+@keyframes vtKb{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes vtIn{
+  0%{opacity:0;transform:translateX(16%) skewX(-6deg);filter:drop-shadow(-12px 0 0 rgba(255,70,85,.85)) drop-shadow(12px 0 0 rgba(0,229,255,.7)) brightness(1.8)}
+  30%{opacity:1;transform:translateX(-2%) skewX(2deg);filter:drop-shadow(-6px 0 0 rgba(255,70,85,.7)) drop-shadow(6px 0 0 rgba(0,229,255,.5)) brightness(1.25)}
+  55%{transform:translateX(1%) skewX(0deg);filter:drop-shadow(-2px 0 0 rgba(255,70,85,.4)) drop-shadow(2px 0 0 rgba(0,229,255,.3)) brightness(1.05)}
+  100%{opacity:1;transform:none;filter:drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent) brightness(1)}}
+@keyframes vtOut{to{opacity:0;transform:translateX(-14%) skewX(8deg);filter:blur(6px) brightness(.6)}}
+@keyframes vtSliceA{0%{opacity:1;transform:translateX(-9%)}25%{transform:translateX(6%)}50%{transform:translateX(-3%)}75%{opacity:1;transform:translateX(2%)}100%{opacity:0;transform:none}}
+@keyframes vtSliceB{0%{opacity:1;transform:translateX(8%)}25%{transform:translateX(-5%)}50%{transform:translateX(3%)}75%{opacity:1;transform:translateX(-1%)}100%{opacity:0;transform:none}}
+@keyframes vtWipe{from{transform:translateX(180%) skewX(-16deg)}to{transform:translateX(-180%) skewX(-16deg)}}
+@keyframes vtLogoIn{from{opacity:0;transform:translateX(-50%) scale(.86)}to{opacity:.1;transform:translateX(-50%) scale(1)}}
+@keyframes vtLogoOut{to{opacity:0;transform:translateX(-50%) scale(1.08)}}
+@keyframes vtNameIn{from{opacity:0;transform:translateY(10%) rotate(-90deg)}to{opacity:1;transform:translateY(-50%) rotate(-90deg)}}
+@keyframes vtFadeOut{to{opacity:0}}
+@keyframes vtCapOut{to{opacity:0;transform:translateX(24px)}}
+@keyframes vtUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes vtReveal{from{clip-path:inset(0 0 0 100%);letter-spacing:.3em}to{clip-path:inset(0 0 0 0);letter-spacing:.02em}}
+@keyframes vtProg{to{transform:scaleX(1)}}
