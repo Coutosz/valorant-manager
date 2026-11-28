@@ -665,3 +665,23 @@ body{background:#0c0f15}
 .burn-tag{position:absolute;right:52px;top:12px;z-index:3;font-family:var(--fh);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:10px;padding:2px 6px;background:var(--loss);color:#fff}
 .burn-tag.warn{background:var(--gold);color:#0c0f15}
 .pc.mini .burn-tag{right:4px;top:4px;font-size:8px}
+
+.t-C{background:#8a94a3}.t-D{background:#c98a4b}.t-F{background:#ff4655;color:#fff}
+.tierag .was{font-size:10px;color:var(--mute)}
+
+/* =====================================================================
+   SISTEMA DE PARTIDA DO IGL
+   ===================================================================== */
+.decision{display:none}
+.decision.show{display:block;margin-bottom:14px;padding:16px 18px;border:1px solid var(--gold);background:linear-gradient(90deg,rgba(255,201,77,.09),rgba(14,18,26,.95) 60%);animation:rise .3s ease}
+.dstep{margin-top:12px}
+.dstep p{margin:0 0 6px;font-weight:600}
+.dstep .seg{flex-wrap:wrap}
+.planbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 14px;background:rgba(8,10,14,.6);border:1px solid var(--line)}
+.planbar .lbl{font-family:var(--fh);letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:var(--mute)}
+.cl.igl{background:linear-gradient(90deg,rgba(79,179,255,.1),transparent)}
+.cl.igl .who{color:#4fb3ff}
+.tendrow{display:grid;grid-template-columns:170px 1fr 40px;gap:10px;align-items:center;margin:5px 0;font-size:13px}
+.tendrow b{text-align:right;font-family:var(--fh)}
+.scout-tip{margin-top:12px;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(255,201,77,.06);font-size:13.5px;line-height:1.5}
+.cmpbar .mname small{display:block;font-size:10px;letter-spacing:.04em}

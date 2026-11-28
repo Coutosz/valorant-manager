@@ -71,6 +71,7 @@ class MapSim {
     const c = this.credits[i], econ = this.side[i].tac.econ;
     const forceMin = econ === 'forcar' ? 1500 : econ === 'conservador' ? 2700 : 2100;
     const lastRound = (r === 11 || r === 23);
+    if (this.buyOv && this.buyOv[i]) { const b = this.buyOv[i]; this.buyOv[i] = null; if (b === 'full') return c >= this.fullCost(i) ? 'full' : 'force'; return b; }
     if ((r === 1 || r === 13) && this.lastWin === i) return 'bonus';
     if (c >= this.fullCost(i)) return 'full';
     if (c >= forceMin || lastRound || (this.score[1 - i] === 12)) return 'force';
@@ -121,12 +122,16 @@ class MapSim {
       }
       w += dc.teamUtil[i] || 0;
     }
+    if (this.pmod) w += this.pmod[i] || 0;
+    if (this.rmod) w += this.rmod[i] || 0;
+    if (this.pconf) w += this.pconf[i][idx] || 0;
     return w;
   }
 
   step() {
     if (this.done) return null;
     this.feed = [];
+    if (this.beforeRound) this.beforeRound();
     const r = this.round;
     if (r === 0 || r === 12) { this.credits = [800, 800]; this.lossStreak = [0, 0]; }
     if (r >= 24) this.credits = [5000, 5000];
@@ -188,6 +193,7 @@ class MapSim {
       }
     }
     this.dc = null;
+    if (this.rmod) this.rmod = [0, 0];
     let how = '';
     if (saved === def) { winner = atk; how = 'save da defesa, spike explodiu'; }
     else if (saved === atk) { winner = def; how = 'tempo esgotado, ataque salvou'; }
