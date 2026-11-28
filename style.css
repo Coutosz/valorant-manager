@@ -708,3 +708,15 @@ body{background:#0c0f15}
 .ach .aci{color:var(--gold)}
 .ach b{font-family:var(--fh);text-transform:uppercase;letter-spacing:.08em;font-size:17px}
 .ach small{color:var(--mute);font-size:12.5px}
+
+/* menu "Mais" */
+.topnav nav{overflow:visible}
+.navmore{position:relative;display:flex;align-items:stretch}
+.navmore>button{position:relative;background:none;border:0;color:#a9b0bb;font-family:var(--fh);font-weight:700;letter-spacing:.2em;font-size:12.5px;text-transform:uppercase;padding:0 16px;cursor:pointer}
+.navmore>button:hover,.navmore.on>button{color:var(--txt)}
+.navmore.on>button::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--txt)}
+.navmore .badge{position:static;margin-left:6px}
+.navdrop{display:none;position:absolute;top:100%;left:0;min-width:200px;background:rgba(14,18,26,.98);border:1px solid var(--line-2);z-index:30;padding:6px 0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.navmore.open .navdrop{display:block}
+.navdrop button{display:block;width:100%;text-align:left;background:none;border:0;color:#a9b0bb;font-family:var(--fh);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12.5px;padding:10px 16px;cursor:pointer}
+.navdrop button:hover,.navdrop button.on{color:var(--txt);background:rgba(255,255,255,.05)}
