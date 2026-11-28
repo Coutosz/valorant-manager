@@ -18,6 +18,7 @@ Feito em **HTML, CSS e JavaScript puro**, sem frameworks.
 - Burnout: cansaço alto por duas semanas tira o jogador de 1 a 2 semanas, com aviso antes
 - Scrims no estilo BrasLOL 2 (pedido com chance de recusa, bloco de 3 mapas, modos de treino), bootcamp no exterior e solo queue com talentos para profissionalizar
 - Patrocínios, campanhas de marca, empréstimo bancário e eventos de bastidores com decisão
+- Editor de jogadores e times (atributos, time, estilo, salário, caixa, cor) para acompanhar trocas reais
 - 3 slots de save, 16 conquistas e aba com todos os times
 - Trilha lo-fi, hino épico original e a sua própria música em loop
 - Histórico de todas as temporadas (campeões, vices, MVPs), sua carreira e Hall da Fama
@@ -59,6 +60,8 @@ Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
 | `extras.js` | Bootcamp, solo queue, patrocínios, marca, empréstimo e eventos |
 | `completo.js` | Slots de save, conquistas e aba de times |
 | `audio2.js` | Hino épico e trilha própria |
+| `nav.js` | Menu com abas principais e submenu |
+| `editor.js` | Editor de jogadores e times |
 | `tools/baixar_imagens.py` | Baixa as imagens de terceiros para `img/` |
 | `ui.js` / `style.css` | Interface |
 
