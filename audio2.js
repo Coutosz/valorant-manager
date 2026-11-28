@@ -1,8 +1,8 @@
 // =====================================================================
 //  ÁUDIO 2: três modos de trilha
-//  - lofi: trilha calma gerada (padrão)
+//  - lofi: trilha calma gerada (padrão quando não existe music/tema.mp3)
 //  - hino: hino épico original, gerado ao vivo (tambores, metais e coro)
-//  - arquivo: uma música escolhida pelo usuário, em loop (fica só no navegador)
+//  - arquivo: music/tema.mp3 (vira o padrão se existir) ou uma música escolhida pelo usuário, em loop e com volume baixo
 // =====================================================================
 CFG.audio.modo = CFG.audio.modo || 'lofi';
 const _scheduleLofi = scheduleBar;
@@ -58,13 +58,26 @@ function buscarTema() {
     tenta();
   });
 }
+// volume do arquivo: curva quadrática (o ouvido percebe volume em escala log). Padrão 0.35 → ~19%, slider no máximo → 100%
+const volArquivo = v => Math.min(1, Math.pow(Math.max(0, +v) / 0.8, 2));
+// o tema vai inteiro para a memória: servidores simples (python -m http.server) não deixam o
+// navegador voltar ao início do arquivo, e aí o loop trava. Pelo blob o loop funciona em qualquer lugar.
+let _temaUrl = null;
+async function urlTemaLocal(src) {
+  if (_temaUrl) return _temaUrl;
+  try { const r = await fetch(src); if (!r.ok) throw r.status; _temaUrl = URL.createObjectURL(await r.blob()); }
+  catch (e) { return src; }   // file:// não deixa usar fetch: toca direto do arquivo
+  return _temaUrl;
+}
 async function tocarArquivo() {
   const rec = await lerMusica();
   const local = rec ? null : await acharTemaLocal();
   if (!rec && !local) { toast('Coloque sua música em music/tema.mp3 ou escolha um arquivo'); return false; }
+  const url = rec ? URL.createObjectURL(rec.blob) : await urlTemaLocal(local);
+  if (!AUDIO.playing) return false;   // o som foi desligado enquanto carregava
   if (AUDIO.el) AUDIO.el.pause();
-  AUDIO.el = new Audio(rec ? URL.createObjectURL(rec.blob) : local);
-  AUDIO.el.loop = true; AUDIO.el.volume = Math.min(1, CFG.audio.music * 1.6);
+  AUDIO.el = new Audio(url);
+  AUDIO.el.loop = true; AUDIO.el.volume = volArquivo(CFG.audio.music);
   try { await AUDIO.el.play(); } catch (e) { return false; }
   CFG.audio.arquivoNome = rec ? rec.nome : local.split('/').pop(); lsSet('vm_cfg', CFG);
   return true;
@@ -100,7 +113,7 @@ function trocarModo(m) {
   document.querySelectorAll('.audio-pop').forEach(el => el.outerHTML = audioPop());
 }
 const _audioVolFile = audioVol;
-audioVol = function (kind, v) { _audioVolFile(kind, v); if (kind === 'music' && AUDIO.el) AUDIO.el.volume = Math.min(1, +v * 1.6); };
+audioVol = function (kind, v) { _audioVolFile(kind, v); if (kind === 'music' && AUDIO.el) AUDIO.el.volume = volArquivo(v); };
 const _audioToggle2 = audioToggle;
 audioToggle = function () { _audioToggle2(); if (!CFG.audio.on && AUDIO.el) AUDIO.el.pause(); };
 function audioPop() {
