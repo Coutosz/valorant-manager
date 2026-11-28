@@ -653,3 +653,10 @@ body{background:#0c0f15}
 .hofc{cursor:pointer;text-align:center}
 .hofc b{display:block;font-family:var(--fh);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
 .hofc small{color:var(--mute);font-size:12px}
+
+/* academia */
+.acad{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.acadc{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.acadc b{display:block;font-family:var(--fh);font-size:18px;text-transform:uppercase;letter-spacing:.06em}
+.acadc small{display:block;color:var(--mute);font-size:12px;margin:2px 0}
+.acadc .btn{margin-top:6px}
