@@ -61,3 +61,22 @@ updateLive = function (mapEnded) {
   if (mapEnded) { const sim = L.sim, mine = L.meIsA ? 0 : 1; sfx(sim.score[mine] > sim.score[1 - mine] ? 'chime' : 'loss'); }
   const sc = document.getElementById('hudScore'); if (sc && novos.length) { sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); }
 };
+
+// ---------------- animações: ligadas por padrão, com opção em Config ----------------
+// on = sempre animar · auto = segue o "movimento reduzido" do sistema · off = sem animações
+CFG.anim = CFG.anim || 'on';
+const sistemaReduz = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function aplicarAnim() {
+  const h = document.documentElement;
+  if (h.classList) h.classList.toggle('anim-off', CFG.anim === 'off' || (CFG.anim === 'auto' && sistemaReduz()));
+}
+function setAnim(v) { CFG.anim = v; lsSet('vm_cfg', CFG); aplicarAnim(); render(); toast(v === 'off' ? 'Animações desligadas' : 'Animações ligadas'); }
+aplicarAnim();
+const _fotosAnim = SCREENS.fotos;
+SCREENS.fotos = function () {
+  const ops = [['on', 'Ligadas'], ['auto', 'Seguir o sistema'], ['off', 'Desligadas']];
+  const painel = `<section class="panel"><div class="ph"><h3>Animações</h3></div><div class="pb">
+    <div class="seg">${ops.map(([k, n]) => `<button class="${CFG.anim === k ? 'on' : ''}" onclick="setAnim('${k}')">${n}</button>`).join('')}</div>
+    <p class="hint" style="margin-bottom:0">Transições de tela, efeitos de partida e a vitrine da abertura. "Seguir o sistema" desliga tudo quando os efeitos de animação do Windows estão desligados${sistemaReduz() ? ' (como neste PC agora)' : ''}.</p></div></section>`;
+  return _fotosAnim().replace('<section class="panel"><div class="ph"><h3>Pacote & save</h3>', painel + '<section class="panel"><div class="ph"><h3>Pacote & save</h3>');
+};

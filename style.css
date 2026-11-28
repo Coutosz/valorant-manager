@@ -618,7 +618,7 @@ body{background:#0c0f15}
 .btn{transition:transform .12s,background .15s,box-shadow .2s}
 .btn:hover{transform:translateY(-1px)}
 .btn.acc{box-shadow:0 6px 22px rgba(255,70,85,.25)}
-.post{animation:fadein .4s ease both}
+.page.enter .post{animation:fadein .4s ease both}
 .tbl tr.me td{transition:background .3s}
 .hud .sc.bump span{animation:bump .35s ease}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
@@ -636,8 +636,8 @@ body{background:#0c0f15}
 .audio-pop input{width:110px;padding:0;accent-color:var(--acc)}
 .audio-pop small{color:var(--dim);font-size:11px}
 .audio-float{position:fixed;right:22px;top:18px;z-index:20}
-/* a vitrine da tela inicial anima sempre: foi pedida de propósito e fica só no fundo */
-@media (prefers-reduced-motion:reduce){*:not(#bg .vitrine,#bg .vitrine *){animation:none!important;transition:none!important}}
+/* animações ligadas por padrão; Config > Animações pode desligar (classe no <html>) */
+html.anim-off *,html.anim-off *::before,html.anim-off *::after{animation:none!important;transition:none!important}
 
 /* conversas, química e coletiva */
 .talkbox{border-left:3px solid var(--gold);background:rgba(255,201,77,.05);padding:10px 12px;margin:4px 0 8px}
