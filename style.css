@@ -685,3 +685,38 @@ body{background:#0c0f15}
 .tendrow b{text-align:right;font-family:var(--fh)}
 .scout-tip{margin-top:12px;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(255,201,77,.06);font-size:13.5px;line-height:1.5}
 .cmpbar .mname small{display:block;font-size:10px;letter-spacing:.04em}
+
+/* scrims 2.0, eventos, patrocínios */
+.schist{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.schist.new{background:linear-gradient(90deg,rgba(255,201,77,.07),transparent)}
+.games{display:inline-flex;gap:6px;flex-wrap:wrap}
+.gchip{font-family:var(--fh);font-weight:700;font-size:12px;padding:2px 8px;border:1px solid}
+.gchip.w{color:var(--win);border-color:rgba(47,212,138,.5)}
+.gchip.l{color:var(--loss);border-color:rgba(255,70,85,.5)}
+.opt.locked{opacity:.45}
+
+.audio-pop .seg.modo{display:flex}.audio-pop .seg.modo button{flex:1;padding:7px 6px;font-size:11px;letter-spacing:.08em}
+.audio-pop{min-width:260px}
+
+/* slots e conquistas */
+.slot{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.slot b{font-family:var(--fh);letter-spacing:.14em;text-transform:uppercase}
+.slots-land{max-width:520px}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ach{padding:18px;border:1px solid var(--line-2);background:rgba(24,28,38,.85);display:flex;flex-direction:column;gap:6px;opacity:.5;filter:grayscale(1)}
+.ach.on{opacity:1;filter:none;border-color:rgba(255,201,77,.5);background:linear-gradient(160deg,rgba(255,201,77,.12),rgba(24,28,38,.9) 60%)}
+.ach .aci{color:var(--gold)}
+.ach b{font-family:var(--fh);text-transform:uppercase;letter-spacing:.08em;font-size:17px}
+.ach small{color:var(--mute);font-size:12.5px}
+
+/* menu "Mais" */
+.topnav nav{overflow:visible}
+.navmore{position:relative;display:flex;align-items:stretch}
+.navmore>button{position:relative;background:none;border:0;color:#a9b0bb;font-family:var(--fh);font-weight:700;letter-spacing:.2em;font-size:12.5px;text-transform:uppercase;padding:0 16px;cursor:pointer}
+.navmore>button:hover,.navmore.on>button{color:var(--txt)}
+.navmore.on>button::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--txt)}
+.navmore .badge{position:static;margin-left:6px}
+.navdrop{display:none;position:absolute;top:100%;left:0;min-width:200px;background:rgba(14,18,26,.98);border:1px solid var(--line-2);z-index:30;padding:6px 0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.navmore.open .navdrop{display:block}
+.navdrop button{display:block;width:100%;text-align:left;background:none;border:0;color:#a9b0bb;font-family:var(--fh);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12.5px;padding:10px 16px;cursor:pointer}
+.navdrop button:hover,.navdrop button.on{color:var(--txt);background:rgba(255,255,255,.05)}

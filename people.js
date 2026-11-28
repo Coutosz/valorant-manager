@@ -64,7 +64,10 @@ function openPress(fx) {
   <p class="hint">Sua resposta mexe com o elenco, a torcida e o seu karma, e vai parar no Twitter.</p></div>`, true);
 }
 function answerPress(id) {
-  const fx = UI.pressFx, a = PRESS_A.find(x => x.id === id), me = myTeam(), adv = T(fx.a === me.id ? fx.b : fx.a);
+  const fx = UI.pressFx;
+  if (!fx || fx.res || !(S.fixtures[fx.w] || []).includes(fx)) { UI.pressFx = null; closeModal(); return; }   // coletiva antiga
+  UI.pressFx = null;
+  const a = PRESS_A.find(x => x.id === id), me = myTeam(), adv = T(fx.a === me.id ? fx.b : fx.a);
   fx.press = id;
   getStarters(me).forEach(p => p.morale = clamp(p.morale + a.moral, 0, 100));
   if (a.karma && typeof addKarma === 'function') addKarma(a.karma);
