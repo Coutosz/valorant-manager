@@ -1,7 +1,8 @@
 // =====================================================================
 //  VALORANT MANAGER — carreira, mercado, calendário e interface
 // =====================================================================
-const LR = 13, W_SF = 14, W_F = 15, W_QF = 16, W_CSF = 17, W_CF = 18, W_END = 19;
+// semanas da temporada (calendário oficial em calendar.js)
+const LR = 0, W_SF = 30, W_F = 32, W_QF = 33, W_CSF = 35, W_CF = 36, W_END = 37;
 const ROLES = ['Duelista', 'Iniciador', 'Controlador', 'Sentinela', 'Flex'];
 const SAVE_KEY = 'vm_save_v1';
 let S = null;
@@ -119,7 +120,6 @@ function startSeason(first) {
   else obj = rank <= 2 ? { pos: 2, txt: 'Chegar à final da liga e ir ao Champions' } : rank <= 5 ? { pos: 4, txt: 'Classificar para os playoffs (top 4)' } : rank <= 9 ? { pos: 8, txt: 'Terminar no top 8' } : { pos: lg.teams.length - 1, txt: 'Evitar a lanterna' };
   S.objective = obj;
   if (!first) news(`Diretoria da ${me.name} define a meta para ${S.season}: ${obj.txt}.`, 'hot');
-  ensureFixtures(1);
 }
 
 function teamOvr(t) { const st = getStarters(t); if (!st.length) return 0; return Math.round(st.reduce((s, p) => s + ovr(p), 0) / st.length); }
@@ -334,14 +334,14 @@ function weekEnd() {
     }
     // finanças
     const tier = leagueById(t.league).tier;
-    const stip = tier === 1 ? 45 : 8;
-    const spons = Math.round(t.fans * 0.010);
-    const sal = Math.round(t.roster.map(P).reduce((s, p) => s + p.sal, 0) / 18);
-    const staff = tier === 1 ? 22 : 3;
+    const stip = tier === 1 ? 24 : 4;
+    const spons = Math.round(t.fans * 0.005);
+    const sal = Math.round(t.roster.map(P).reduce((s, p) => s + p.sal, 0) / 36);
+    const staff = tier === 1 ? 11 : 2;
     t.cash += stip + spons - sal - staff;
     if (t.id === me.id) {
       finLog('Bolsa da Riot / liga', stip); finLog('Patrocínios', spons); finLog('Salários', -sal); finLog('Comissão técnica e estrutura', -staff);
-      if (S.costream) { const v = Math.round(S.costream.aud * 0.03); t.cash += v; finLog(`Co-stream com ${S.costream.n}`, v); }
+      if (S.costream) { const v = Math.round(S.costream.aud * 0.015); t.cash += v; finLog(`Co-stream com ${S.costream.n}`, v); }
     }
   }
   for (const p of Object.values(S.players)) {
@@ -350,7 +350,7 @@ function weekEnd() {
     if (p.team && !T(p.team).starters.includes(p.id) && ovr(p) >= 70) p.morale = clamp(p.morale - 2, 0, 100);
     else p.morale = clamp(p.morale + (65 - p.morale) * 0.08, 0, 100);
   }
-  if (S.week <= 11) { aiTransfers(); aiOffers(); }
+  if (S.week <= 30 && !['M1', 'M2'].includes(phaseKey(S.week))) { aiTransfers(); aiOffers(); }
   weeklyNews();
   S.inbox = S.inbox.filter(m => !m.exp || (m.s === S.season && m.exp >= S.week + 1));
   if (S.week === W_SF) {
@@ -363,11 +363,11 @@ function weekEnd() {
 function weeklyNews() {
   const me = myTeam();
   const b = booth();
-  if (S.week <= LR && S.week % 3 === 0) {
+  if (['S1', 'S2'].includes(phaseKey(S.week)) && S.week % 3 === 0) {
     const st = standings(me.league).slice(0, 5).map((r, i) => `${i + 1}. ${T(r.id).tag}`).join('  ');
     news(`📊 Power Ranking do ${b[2 % b.length]} (${leagueById(me.league).short}): ${st}`);
   }
-  if (S.week <= LR) {
+  if (['KO', 'S1', 'S2'].includes(phaseKey(S.week))) {
     const ps = S.leagues[me.league].teams.flatMap(id => T(id).roster.map(P)).filter(p => p.ss.maps >= 2);
     if (ps.length) {
       const top = ps.sort((a, c) => ratingOf(c.ss) - ratingOf(a.ss))[0];

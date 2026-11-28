@@ -94,6 +94,33 @@ class MapSim {
     const atk = this.atk() === i;
     if (planted) w += atk ? 1.8 : -0.6;
     if (!atk) w += MAP_DEF_BIAS[this.map] || 0;
+    // estilo individual (lurker, entry, isca...) e atributos coletivos do time
+    const dc = this.dc;
+    if (dc) {
+      const mine = dc.alive[i], opp = dc.alive[1 - i], trade = dc.lastLoser === i;
+      const sf = this.side[i].sfs ? this.side[i].sfs[idx] : null;
+      if (sf) {
+        if (entry) w += sf.entryPow || 0;
+        if (trade) w += sf.tradePow || 0;
+        if (mine <= 3 && !entry) w += sf.latePow || 0;
+        w += atk ? (sf.atkPow || 0) : (sf.defPow || 0);
+        if (planted && atk) w += sf.postPlant || 0;
+        if (alone) w += sf.clutchPow || 0;
+      }
+      const co = this.side[i].coll;
+      if (co) {
+        const c = k => (co[k] || 60) - 60;
+        w += c('comunicacao') * 0.03;
+        if (trade) w += c('trade') * 0.08;
+        if (atk && !planted) w += c('execucao') * 0.06;
+        if (!atk) w += c('padroes') * 0.04;
+        if (planted) w += atk ? c('posplant') * 0.08 : c('retake') * 0.08;
+        if (mine > opp) w += c('vantagem') * 0.06; else if (mine < opp) w += c('desvantagem') * 0.08;
+        if (this.buyPow[1 - i] <= -14 && this.buyPow[i] >= 0) w += c('antieco') * 0.1;
+        if (this.lossStreak[i] >= 2) w += c('adaptacao') * 0.08;
+      }
+      w += dc.teamUtil[i] || 0;
+    }
     return w;
   }
 
@@ -119,18 +146,19 @@ class MapSim {
     const swing = gauss() * 4;
     const alive = [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]];
     const kills = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
-    let planted = false, first = true, winner = -1, saved = -1;
+    let planted = false, first = true, winner = -1, saved = -1, lastLoser = -1;
     const killLog = [];
     while (alive[0].length && alive[1].length) {
       const ua = [0, 1].map(i => alive[i].filter(x => ['Iniciador', 'Controlador'].includes(this.side[i].players[x].role)).length);
       const pickOne = (i) => {
         const arr = alive[i];
-        const ws = arr.map(x => { const role = this.side[i].players[x].role; return role === 'Duelista' ? (first ? 3.5 : 1.6) : role === 'Iniciador' ? 1.3 : 1; });
+        const ws = arr.map(x => { const role = this.side[i].players[x].role; const sf = this.side[i].sfs ? this.side[i].sfs[x] : null; return (role === 'Duelista' ? (first ? 3.5 : 1.6) : role === 'Iniciador' ? 1.3 : 1) * (sf ? (first ? (sf.firstW || 1) : (sf.laterW || 1)) : 1); });
         let t = Math.random() * ws.reduce((a, b) => a + b, 0);
         for (let j = 0; j < arr.length; j++) { t -= ws[j]; if (t <= 0) return arr[j]; }
         return arr[arr.length - 1];
       };
       const x0 = pickOne(0), x1 = pickOne(1);
+      this.dc = { alive: [alive[0].length, alive[1].length], lastLoser, teamUtil: [0, 1].map(i => this.side[i].sfs ? alive[i].reduce((s, x) => s + (this.side[i].sfs[x].teamUtil || 0), 0) : 0) };
       const alone0 = alive[0].length === 1 && alive[1].length > 1, alone1 = alive[1].length === 1 && alive[0].length > 1;
       const p0 = this.power(0, x0, alone0, first, planted, ua[0] - (['Iniciador', 'Controlador'].includes(this.side[0].players[x0].role) ? 1 : 0)) + swing;
       const p1 = this.power(1, x1, alone1, first, planted, ua[1] - (['Iniciador', 'Controlador'].includes(this.side[1].players[x1].role) ? 1 : 0));
@@ -150,6 +178,7 @@ class MapSim {
         this.stats[w][a].a++; this.stats[w][a].cs += 25 + Math.floor(Math.random() * 50);
       }
       alive[l] = alive[l].filter(x => x !== dIdx);
+      lastLoser = l;
       // plant
       if (!planted && alive[atk].length && alive[atk].length >= alive[def].length && Math.random() < 0.45) planted = true;
       const aA = alive[atk].length, aD = alive[def].length;
@@ -158,6 +187,7 @@ class MapSim {
         if (!planted && aA === 1 && aD >= 3 && Math.random() < 0.5) { saved = atk; break; }
       }
     }
+    this.dc = null;
     let how = '';
     if (saved === def) { winner = atk; how = 'save da defesa, spike explodiu'; }
     else if (saved === atk) { winner = def; how = 'tempo esgotado, ataque salvou'; }
