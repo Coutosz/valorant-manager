@@ -685,3 +685,12 @@ body{background:#0c0f15}
 .tendrow b{text-align:right;font-family:var(--fh)}
 .scout-tip{margin-top:12px;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(255,201,77,.06);font-size:13.5px;line-height:1.5}
 .cmpbar .mname small{display:block;font-size:10px;letter-spacing:.04em}
+
+/* scrims 2.0, eventos, patrocínios */
+.schist{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.schist.new{background:linear-gradient(90deg,rgba(255,201,77,.07),transparent)}
+.games{display:inline-flex;gap:6px;flex-wrap:wrap}
+.gchip{font-family:var(--fh);font-weight:700;font-size:12px;padding:2px 8px;border:1px solid}
+.gchip.w{color:var(--win);border-color:rgba(47,212,138,.5)}
+.gchip.l{color:var(--loss);border-color:rgba(255,70,85,.5)}
+.opt.locked{opacity:.45}
