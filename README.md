@@ -38,6 +38,9 @@ Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
 >
 > Sem elas o jogo funciona com avatares gerados automaticamente.
 
+### Música de tema
+O jogo gera a própria trilha (lo-fi ou hino épico). Para usar uma música sua em loop (por exemplo, o instrumental do Champions que você tiver), coloque o arquivo em `music/tema.mp3`: ele vira a trilha padrão. A pasta `music/` não vai para o repositório, porque músicas têm direitos autorais.
+
 ## Estrutura
 | Arquivo | Conteúdo |
 |---|---|

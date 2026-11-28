@@ -5,3 +5,5 @@ img/agents/
 img/flags/
 .claude/
 .cache_vlr/
+music/*
+!music/LEIA-ME.txt
