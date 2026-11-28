@@ -38,8 +38,13 @@ function idb() { return new Promise((ok, err) => { const r = indexedDB.open('vm_
 async function salvarMusica(file) { const db = await idb(); return new Promise(ok => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put({ blob: file, nome: file.name }, 'tema'); tx.oncomplete = ok; }); }
 async function lerMusica() { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('f').objectStore('f').get('tema'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; } }
 // música colocada na pasta music/ do projeto (ex.: music/tema.mp3), que não vai para o GitHub
-const TEMA_LOCAL = ['music/tema.mp3', 'music/tema.ogg', 'music/tema.m4a', 'music/tema.wav'];
+const TEMA_LOCAL = ['music/tema.mp3'];
+let _temaBusca = null;   // procura uma vez só por carregamento (evita vários 404 no console)
 function acharTemaLocal() {
+  return _temaBusca = _temaBusca || buscarTema();
+}
+function buscarTema() {
+  if (typeof Audio === 'undefined') return Promise.resolve(null);
   return new Promise(ok => {
     let i = 0;
     const tenta = () => {
