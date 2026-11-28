@@ -7,7 +7,8 @@ Feito em **HTML, CSS e JavaScript puro**, sem frameworks.
 - 70 times reais (VCT Américas, EMEA, Pacífico, China e Challengers) com elencos da temporada 2026
 - Motor de partida round a round: economia (pistol, eco, force, full buy), duelos, plant/defuse, clutches e ACEs
 - Veto de mapas, escolha de composição por mapa e partida "ao vivo" com narração
-- Meta por temporada: tier list de agentes e comps reais da VCT 2026; um patch aleatório muda o meta a cada ano
+- Meta por evento: tier list de S a F e comps; o Kickoff usa as comps reais da VCT 2026 e cada Masters, Stage e Champions traz um patch novo
+- Sistema de partida do IGL: scouting com win rate por mapa e tendências do adversário, plano tático na pausa (ataque x defesa), decisões a cada round (spot, bomb, setup, economia, pedidos dos jogadores) e confiança individual
 - Maestria e treino de agentes, IGL de cada time e 6 perfis de técnico com sistema de karma
 - Temporada oficial da VCT: Kickoff → Masters Santiago → Stage 1 → Masters London → Stage 2 → Champions (16 times, com Championship Points)
 - Estilo individual de cada jogador (entry kamikaze, isca, lurker agressivo/passivo, âncora, smoke agressivo/passivo, suporte...) e traços (clutcher, trader, sangue frio)
@@ -49,6 +50,7 @@ Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
 | `history.js` | Histórico das temporadas e Hall da Fama |
 | `academy.js` | Academia de base e promoção de jovens |
 | `wellbeing.js` | Burnout e substituição automática |
+| `igl.js` | Scouting, planos táticos e decisões do IGL na partida |
 | `tools/baixar_imagens.py` | Baixa as imagens de terceiros para `img/` |
 | `ui.js` / `style.css` | Interface |
 
