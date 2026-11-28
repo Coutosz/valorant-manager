@@ -155,6 +155,7 @@ function migrateSave() {
   for (const p of Object.values(S.players)) { if (!p.mast) initMastery(p); if (!p.trainAg) p.trainAg = []; }
   for (const t of Object.values(S.teams)) if (t.igl === undefined) setupIGL(t);
   if (!S.meta) newMeta(true);
+  if (typeof migrateCalendar === 'function') migrateCalendar();
 }
 const _load = load;
 load = function () { const s = lsGet(SAVE_KEY, null); if (!s) return; S = s; migrateSave(); fxId = 1 + Object.values(S.fixtures).flat().length; UI.tab = 'painel'; render(); };

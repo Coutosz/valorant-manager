@@ -118,7 +118,7 @@ const mhead = (title, sub = '') => `<div class="mhead"><div><div class="eyebrow"
 
 // ---------------- datas ----------------
 function seasonStart(y) { const d = new Date(y, 0, 17); while (d.getDay() !== 6) d.setDate(d.getDate() + 1); return d; }
-function weekDate(w, y = S.season) { const d = seasonStart(y); d.setDate(d.getDate() + (w - 1) * 7 + (w >= W_QF ? 35 : 0)); return d; }
+function weekDate(w, y = S.season) { const d = seasonStart(y); d.setDate(d.getDate() + (w - 1) * 7); return d; }
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const fmtDate = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
 
@@ -302,7 +302,7 @@ function dashTable() {
     body = `<table class="tbl"><tr><th>#</th><th>Time</th><th class="r">V</th><th class="r">D</th><th class="r">Mapas</th></tr>${st.map((r, k) => `<tr class="click ${r.id === S.man.team ? 'me' : ''} ${k === 3 ? 'qline' : ''}" onclick="openTeam('${jsq(r.id)}')"><td class="pos ${k < 4 ? 'q' : ''}">${k + 1}</td><td class="tm"><span class="tm-cell">${imgT(T(r.id))} ${esc(T(r.id).name)}</span></td><td class="r big">${r.w}</td><td class="r big">${r.l}</td><td class="r mute num">${r.mw}-${r.ml}</td></tr>`).join('')}</table>`;
   }
   return `<div class="ph"><h3 class="row">${ic('trophy', 'sm')} Tabela</h3><div class="selbar"><span class="arr" onclick="UI.dashLg='${L.tier === 1 ? 'CBR' : 'AME'}';UI.dashPO=false;render()">${ic('chevL', 'sm')}</span>Tier ${L.tier}<span class="arr" onclick="UI.dashLg='${L.tier === 1 ? 'CBR' : 'AME'}';UI.dashPO=false;render()">${ic('chevR', 'sm')}</span><span class="sep"></span><span class="arr" onclick="UI.dashLg='${prv}';UI.dashPO=false;render()">${ic('chevL', 'sm')}</span>${L.short}<span class="arr" onclick="UI.dashLg='${nxt}';UI.dashPO=false;render()">${ic('chevR', 'sm')}</span></div></div>
-  <div class="pb tight"><div class="subbar"><span class="tab ${UI.dashPO ? 'on' : ''}" onclick="UI.dashPO=${po ? '!UI.dashPO' : 'false'};render()">Playoffs ${ic('chevR', 'sm')}</span><span class="eyebrow">${UI.dashPO && po ? 'Mata-mata' : S.week <= LR ? 'Fase regular · Rodada ' + Math.min(S.week, leagueWeeks(lgId)) + ' de ' + leagueWeeks(lgId) : 'Fase regular encerrada'}</span></div>${body}</div>`;
+  <div class="pb tight"><div class="subbar"><span class="tab ${UI.dashPO ? 'on' : ''}" onclick="UI.dashPO=${po ? '!UI.dashPO' : 'false'};render()">Playoffs ${ic('chevR', 'sm')}</span><span class="eyebrow">${UI.dashPO && po ? 'Mata-mata' : phaseName()}</span></div>${body}</div>`;
 }
 
 const SCREENS = {
@@ -324,9 +324,9 @@ const SCREENS = {
     }
     const st5 = getStarters(me);
     const tier = tierOf(me);
-    const sal = Math.round(me.roster.map(P).reduce((s, p) => s + p.sal, 0) / 18);
-    const costs = sal + (tier === 1 ? 22 : 3);
-    const rec = (tier === 1 ? 45 : 8) + Math.round(me.fans * 0.010) + (S.costream ? Math.round(S.costream.aud * 0.03) : 0);
+    const sal = Math.round(me.roster.map(P).reduce((s, p) => s + p.sal, 0) / 36);
+    const costs = sal + (tier === 1 ? 11 : 2);
+    const rec = (tier === 1 ? 24 : 4) + Math.round(me.fans * 0.005) + (S.costream ? Math.round(S.costream.aud * 0.015) : 0);
     const roundLabel = mf ? esc(mf.label.split(' · ')[0]) : leagueById(me.league).name;
     const roundSub = S.week <= LR ? `Rodada ${Math.min(S.week, leagueWeeks(me.league))} de ${leagueWeeks(me.league)}` : phaseName();
     return `${offers ? `<div class="alert-strip">${ic('mail')} Você tem ${offers} proposta${offers > 1 ? 's' : ''} por jogadores do seu elenco. <button class="btn sm" style="margin-left:auto" onclick="openInbox()">Ver propostas</button></div>` : ''}
@@ -460,8 +460,8 @@ const SCREENS = {
   financas() {
     const me = myTeam(), tier = tierOf(me);
     const sal = me.roster.map(P).reduce((s, p) => s + p.sal, 0);
-    const wIn = (tier === 1 ? 45 : 8) + Math.round(me.fans * 0.010) + (S.costream ? Math.round(S.costream.aud * 0.03) : 0);
-    const wOut = Math.round(sal / 18) + (tier === 1 ? 22 : 3);
+    const wIn = (tier === 1 ? 24 : 4) + Math.round(me.fans * 0.005) + (S.costream ? Math.round(S.costream.aud * 0.015) : 0);
+    const wOut = Math.round(sal / 36) + (tier === 1 ? 11 : 2);
     const big = (l, v, cls) => `<section class="panel s4"><div class="pb"><div class="eyebrow">${l}</div><div class="money-big ${cls}" style="font-size:44px">${v}</div></div></section>`;
     return `<div class="page-head"><div><div class="eyebrow">${esc(me.name)}</div><h1 class="h-xl">Finanças</h1></div></div>
     <div class="grid12">${big('Caixa', money(me.cash), me.cash < 0 ? 'red' : '')}${big('Receita semanal', money(wIn), 'green')}${big('Despesa semanal', money(wOut), 'red')}
