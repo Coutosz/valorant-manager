@@ -725,3 +725,5 @@ body{background:#0c0f15}
 .edrow{display:grid;grid-template-columns:100px 1fr 34px;gap:10px;align-items:center;margin:8px 0;font-family:var(--fh);letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:var(--mute)}
 .edrow input{padding:0;accent-color:var(--acc)}
 .edrow b{color:var(--txt);text-align:right;font-size:15px}
+
+.guia-p{margin:0 0 10px;line-height:1.6;color:#dcd8d1}

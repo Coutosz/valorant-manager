@@ -21,6 +21,7 @@ Feito em **HTML, CSS e JavaScript puro**, sem frameworks.
 - Editor de jogadores e times (atributos, time, estilo, salário, caixa, cor) para acompanhar trocas reais
 - 3 slots de save, 16 conquistas e aba com todos os times
 - Trilha lo-fi, hino épico original e a sua própria música em loop
+- Guia do Manager dentro do jogo e balanceamento testado em várias temporadas (OVR, caixa e aposentadoria)
 - Histórico de todas as temporadas (campeões, vices, MVPs), sua carreira e Hall da Fama
 - Twitter com perfis da cena BR (narradores, analistas, streamers) comentando suas vitórias, clutches, scrims e contratações
 - Trilha lo-fi e efeitos sonoros gerados no navegador, animações e destaques de ACE/CLUTCH
@@ -39,7 +40,7 @@ Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
 > Sem elas o jogo funciona com avatares gerados automaticamente.
 
 ### Música de tema
-O jogo gera a própria trilha (lo-fi ou hino épico). Para usar uma música sua em loop (por exemplo, o instrumental do Champions que você tiver), coloque o arquivo em `music/tema.mp3`: ele vira a trilha padrão. A pasta `music/` não vai para o repositório, porque músicas têm direitos autorais.
+O jogo gera a própria trilha (lo-fi ou hino épico). Para usar uma música sua em loop (por exemplo, o instrumental do Champions que você tiver), coloque o arquivo MP3 em `music/tema.mp3`: ele vira a trilha padrão. A pasta `music/` não vai para o repositório, porque músicas têm direitos autorais.
 
 ## Estrutura
 | Arquivo | Conteúdo |
@@ -65,6 +66,8 @@ O jogo gera a própria trilha (lo-fi ou hino épico). Para usar uma música sua 
 | `audio2.js` | Hino épico e trilha própria |
 | `nav.js` | Menu com abas principais e submenu |
 | `editor.js` | Editor de jogadores e times |
+| `balance.js` | Balanceamento de longo prazo e aposentadoria |
+| `guia.js` | Guia do Manager dentro do jogo |
 | `tools/baixar_imagens.py` | Baixa as imagens de terceiros para `img/` |
 | `ui.js` / `style.css` | Interface |
 

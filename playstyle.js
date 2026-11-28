@@ -101,8 +101,8 @@ function runScrim(oppId, map, focus) {
 function aiCollWeek() {
   for (const t of Object.values(S.teams)) {
     if (!t.coll) initColl(t);
-    for (const k in t.coll) t.coll[k] = clamp(t.coll[k] - 0.08, 25, 95);   // desgaste leve
-    if (t.id !== S.man.team) { const k = pick(Object.keys(COLL)); t.coll[k] = clamp(t.coll[k] + 1.2 + Math.random(), 25, 92); }
+    for (const k in t.coll) t.coll[k] = clamp(t.coll[k] - 0.12, 25, 95);   // desgaste leve (sem treino o coletivo cai)
+    if (t.id !== S.man.team) { const k = pick(Object.keys(COLL)); t.coll[k] = clamp(t.coll[k] + 0.8 + Math.random() * 0.6, 25, 92); }
   }
 }
 
