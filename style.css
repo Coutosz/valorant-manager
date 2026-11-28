@@ -587,3 +587,7 @@ body{background:#0c0f15}
 .scrimres.l{border-left-color:var(--loss)}
 .grid2g{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media (max-width:1100px){.grid2g{grid-template-columns:1fr}}
+
+/* twitter: posts de destaque */
+.post.hot{background:linear-gradient(90deg,rgba(255,70,85,.06),transparent 60%)}
+.post .pav{flex-shrink:0}
