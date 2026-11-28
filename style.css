@@ -591,3 +591,49 @@ body{background:#0c0f15}
 /* twitter: posts de destaque */
 .post.hot{background:linear-gradient(90deg,rgba(255,70,85,.06),transparent 60%)}
 .post .pav{flex-shrink:0}
+
+/* =====================================================================
+   UI VIVA — animações, destaques e controle de som
+   ===================================================================== */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.page.enter .page-head{animation:rise .4s ease both}
+.page.enter .panel,.page.enter .alert-strip{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.page.enter .grid12>*:nth-child(1){animation-delay:.03s}.page.enter .grid12>*:nth-child(2){animation-delay:.08s}
+.page.enter .grid12>*:nth-child(3){animation-delay:.13s}.page.enter .grid12>*:nth-child(4){animation-delay:.18s}
+.page.enter .grid12>*:nth-child(5){animation-delay:.23s}.page.enter .grid12>*:nth-child(6){animation-delay:.28s}
+.page.enter .grid12>*:nth-child(n+7){animation-delay:.32s}
+.page.enter .pc{animation:rise .5s ease both}
+.page.enter .roster-grid .pc:nth-child(2){animation-delay:.05s}.page.enter .roster-grid .pc:nth-child(3){animation-delay:.1s}
+.page.enter .roster-grid .pc:nth-child(4){animation-delay:.15s}.page.enter .roster-grid .pc:nth-child(5){animation-delay:.2s}
+.page.enter .roster-grid .pc:nth-child(n+6){animation-delay:.25s}
+.panel{transition:border-color .2s,box-shadow .2s}
+.panel:hover{border-color:rgba(255,255,255,.09)}
+.pc{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .25s}
+.pc:not(.empty):hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--tc) 50%,transparent)}
+.pc .ph-img{transition:transform .4s ease}
+.pc:not(.empty):hover .ph-img{transform:scale(1.04)}
+.tcard,.opt,.coachopt,.mt,.collrow,.agt,.cpo{transition:transform .18s ease,border-color .18s,background .18s}
+.tcard:hover,.coachopt:hover{transform:translateY(-3px)}
+.btn{transition:transform .12s,background .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.acc{box-shadow:0 6px 22px rgba(255,70,85,.25)}
+.post{animation:fadein .4s ease both}
+.tbl tr.me td{transition:background .3s}
+.hud .sc.bump span{animation:bump .35s ease}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+#flash{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;opacity:0}
+#flash span{display:block;font-family:var(--fh);font-weight:900;font-style:italic;text-transform:uppercase;font-size:120px;line-height:1;letter-spacing:.02em;color:#fff;text-shadow:0 10px 50px rgba(0,0,0,.7);-webkit-text-stroke:2px rgba(0,0,0,.25)}
+#flash.gold span{background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+#flash.win span{background:linear-gradient(180deg,#fff,var(--win));-webkit-background-clip:text;background-clip:text;color:transparent}
+#flash.show{animation:flash 1.7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes flash{0%{opacity:0;transform:translate(-50%,-50%) scale(.6) skewX(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05) skewX(-8deg)}25%{transform:translate(-50%,-50%) scale(1) skewX(-8deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(1) skewX(-8deg)}}
+.audio-ctl{position:relative}
+.audio-btn.on{color:var(--gold);border-color:rgba(255,201,77,.5)}
+.audio-pop{position:absolute;right:0;top:44px;display:none;flex-direction:column;gap:8px;padding:12px 14px;background:rgba(14,18,26,.97);border:1px solid var(--line-2);min-width:200px;z-index:20}
+.audio-ctl:hover .audio-pop{display:flex}
+.audio-pop label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--fh);letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--mute)}
+.audio-pop input{width:110px;padding:0;accent-color:var(--acc)}
+.audio-pop small{color:var(--dim);font-size:11px}
+.audio-float{position:fixed;right:22px;top:18px;z-index:20}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
