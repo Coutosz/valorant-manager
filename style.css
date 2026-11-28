@@ -660,3 +660,8 @@ body{background:#0c0f15}
 .acadc b{display:block;font-family:var(--fh);font-size:18px;text-transform:uppercase;letter-spacing:.06em}
 .acadc small{display:block;color:var(--mute);font-size:12px;margin:2px 0}
 .acadc .btn{margin-top:6px}
+
+/* burnout */
+.burn-tag{position:absolute;right:52px;top:12px;z-index:3;font-family:var(--fh);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:10px;padding:2px 6px;background:var(--loss);color:#fff}
+.burn-tag.warn{background:var(--gold);color:#0c0f15}
+.pc.mini .burn-tag{right:4px;top:4px;font-size:8px}
