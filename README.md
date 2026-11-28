@@ -12,6 +12,7 @@ Feito em **HTML, CSS e JavaScript puro**, sem frameworks.
 - Temporada oficial da VCT: Kickoff → Masters Santiago → Stage 1 → Masters London → Stage 2 → Champions (16 times, com Championship Points)
 - Estilo individual de cada jogador (entry kamikaze, isca, lurker agressivo/passivo, âncora, smoke agressivo/passivo, suporte...) e traços (clutcher, trader, sangue frio)
 - Atributos coletivos do time (trade, comunicação, execução, padrões, vantagem, desvantagem, pós-plant, retake, anti-eco, adaptação) treinados em scrims
+- Personalidade de cada jogador (profissional, vaidoso, explosivo, tímido, líder), conversas semanais, química do elenco e coletivas de imprensa antes dos jogos decisivos
 - Twitter com perfis da cena BR (narradores, analistas, streamers) comentando suas vitórias, clutches, scrims e contratações
 - Trilha lo-fi e efeitos sonoros gerados no navegador, animações e destaques de ACE/CLUTCH
 - Mercado de transferências, contratos, finanças, co-stream com streamers, acesso e rebaixamento
@@ -41,6 +42,7 @@ Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
 | `ui-season.js` | Telas de scrims e competições |
 | `social.js` | Twitter com perfis da cena BR reagindo à carreira |
 | `audio.js` / `ui-fx.js` | Trilha lo-fi e efeitos sonoros gerados com Web Audio, animações |
+| `people.js` | Personalidades, conversas, química e coletivas |
 | `tools/baixar_imagens.py` | Baixa as imagens de terceiros para `img/` |
 | `ui.js` / `style.css` | Interface |
 

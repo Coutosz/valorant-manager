@@ -637,3 +637,11 @@ body{background:#0c0f15}
 .audio-pop small{color:var(--dim);font-size:11px}
 .audio-float{position:fixed;right:22px;top:18px;z-index:20}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* conversas, química e coletiva */
+.talkbox{border-left:3px solid var(--gold);background:rgba(255,201,77,.05);padding:10px 12px;margin:4px 0 8px}
+.talkbox .fala{margin:8px 0 0;font-style:italic;color:#e7e3dc}
+.chem{display:flex;align-items:center;gap:10px;font-family:var(--fh);letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--mute)}
+.chem .bar{width:120px}
+.chem b{color:var(--txt);letter-spacing:.06em}
+.pressq{font-size:18px;line-height:1.5;margin:0 0 12px}
