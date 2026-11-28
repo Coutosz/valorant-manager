@@ -16,6 +16,10 @@ Feito em **HTML, CSS e JavaScript puro**, sem frameworks.
 - Personalidade de cada jogador (profissional, vaidoso, explosivo, tímido, líder), conversas semanais, química do elenco e coletivas de imprensa antes dos jogos decisivos
 - Academia (base) com jovens promessas fictícias que evoluem e podem ser promovidas ao time principal
 - Burnout: cansaço alto por duas semanas tira o jogador de 1 a 2 semanas, com aviso antes
+- Scrims no estilo BrasLOL 2 (pedido com chance de recusa, bloco de 3 mapas, modos de treino), bootcamp no exterior e solo queue com talentos para profissionalizar
+- Patrocínios, campanhas de marca, empréstimo bancário e eventos de bastidores com decisão
+- 3 slots de save, 16 conquistas e aba com todos os times
+- Trilha lo-fi, hino épico original e a sua própria música em loop
 - Histórico de todas as temporadas (campeões, vices, MVPs), sua carreira e Hall da Fama
 - Twitter com perfis da cena BR (narradores, analistas, streamers) comentando suas vitórias, clutches, scrims e contratações
 - Trilha lo-fi e efeitos sonoros gerados no navegador, animações e destaques de ACE/CLUTCH
@@ -51,6 +55,10 @@ Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
 | `academy.js` | Academia de base e promoção de jovens |
 | `wellbeing.js` | Burnout e substituição automática |
 | `igl.js` | Scouting, planos táticos e decisões do IGL na partida |
+| `scrims2.js` | Scrims com pedido, bloco de 3 mapas e modos de treino |
+| `extras.js` | Bootcamp, solo queue, patrocínios, marca, empréstimo e eventos |
+| `completo.js` | Slots de save, conquistas e aba de times |
+| `audio2.js` | Hino épico e trilha própria |
 | `tools/baixar_imagens.py` | Baixa as imagens de terceiros para `img/` |
 | `ui.js` / `style.css` | Interface |
 

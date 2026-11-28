@@ -96,7 +96,7 @@ function renderBg(tag, color, team) {
   document.documentElement.style.setProperty('--team', color || '#ff4655');
   const bg = document.getElementById('bg');
   let stars = [];
-  if (team && S) stars = getStarters(team).sort((x, y) => ovr(y) - ovr(x)).filter(p => photoUrl(p.nick));
+  if (team && S && team.starters) stars = getStarters(team).sort((x, y) => ovr(y) - ovr(x)).filter(p => photoUrl(p.nick));
   else if (team && team.nicks) stars = team.nicks.filter(n => photoUrl(n)).map(n => ({ nick: n }));
   const key = [tag, color, CFG.wallpaper, stars.slice(0, 2).map(p => p.nick).join()].join('|');
   if (bg.dataset.key === key) return;
