@@ -47,3 +47,6 @@ SCREENS.guia = function () {
   return `<div class="page-head"><div><div class="eyebrow">Como jogar</div><h1 class="h-xl">Guia do Manager</h1></div></div>
   <div class="grid12">${GUIA.map(([titulo, itens], i) => `<section class="panel ${i === 0 || i === 1 ? 's12' : 's6'}"><div class="ph"><h3>${titulo}</h3></div><div class="pb">${itens.map(x => `<p class="guia-p">${x}</p>`).join('')}</div></section>`).join('')}</div>`;
 };
+
+// redesenha a primeira tela depois que todos os módulos carregaram (botão de som, slots etc.)
+render();

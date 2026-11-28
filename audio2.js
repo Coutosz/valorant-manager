@@ -105,14 +105,27 @@ const _audioToggle2 = audioToggle;
 audioToggle = function () { _audioToggle2(); if (!CFG.audio.on && AUDIO.el) AUDIO.el.pause(); };
 function audioPop() {
   const m = CFG.audio.modo;
-  return `<div class="audio-pop"><label>Música<input type="range" min="0" max="0.8" step="0.05" value="${CFG.audio.music}" oninput="audioVol('music',this.value)"></label><label>Efeitos<input type="range" min="0" max="1" step="0.05" value="${CFG.audio.sfx}" oninput="audioVol('sfx',this.value)"></label>
+  return `<div class="audio-pop" onclick="event.stopPropagation()"><button class="btn sm ${CFG.audio.on ? '' : 'acc'}" onclick="audioToggle();refreshAudioPop()">${CFG.audio.on ? 'Som ligado · clique para silenciar' : 'Som desligado · clique para ligar'}</button><label>Música<input type="range" min="0" max="0.8" step="0.05" value="${CFG.audio.music}" oninput="audioVol('music',this.value)"></label><label>Efeitos<input type="range" min="0" max="1" step="0.05" value="${CFG.audio.sfx}" oninput="audioVol('sfx',this.value)"></label>
   <div class="seg modo">${[['lofi', 'Lo-fi'], ['hino', 'Hino épico'], ['arquivo', 'Minha música']].map(([k, n]) => `<button class="${m === k ? 'on' : ''}" onclick="${k === 'arquivo' && !CFG.audio.arquivoNome ? "document.getElementById('musicfile').click()" : `trocarModo('${k}')`}">${n}</button>`).join('')}</div>
   <label class="upl" style="justify-content:center">${ic('upload', 'sm')} ${CFG.audio.arquivoNome ? 'Trocar arquivo' : 'Escolher arquivo de música'}<input id="musicfile" type="file" accept="audio/*" hidden onchange="escolherMusica(this)"></label>
   <small>${m === 'arquivo' && CFG.audio.arquivoNome ? 'Tocando em loop: ' + esc(CFG.audio.arquivoNome) : m === 'hino' ? 'Hino original gerado ao vivo' : 'Trilha lo-fi gerada ao vivo'}</small></div>`;
 }
+// o painel abre com o mouse em cima e fica preso aberto ao clicar no microfone
 audioCtl = function () {
-  return `<div class="audio-ctl"><button class="iconbtn audio-btn ${CFG.audio.on ? 'on' : ''}" title="Música e sons" onclick="audioToggle()">${ic('mic')}</button>${audioPop()}</div>`;
+  return `<div class="audio-ctl ${UI.audioOpen ? 'open' : ''}"><button class="iconbtn audio-btn ${CFG.audio.on ? 'on' : ''}" title="Música e sons" onclick="toggleAudioPanel(event)">${ic('mic')}</button>${audioPop()}</div>`;
 };
+function toggleAudioPanel(e) {
+  if (e) e.stopPropagation();
+  UI.audioOpen = !UI.audioOpen;
+  document.querySelectorAll('.audio-ctl').forEach(el => el.classList.toggle('open', UI.audioOpen));
+}
+function refreshAudioPop() { document.querySelectorAll('.audio-pop').forEach(el => el.outerHTML = audioPop()); }
+document.addEventListener('click', e => {
+  if (!UI.audioOpen || (e.target.closest && e.target.closest('.audio-ctl'))) return;
+  UI.audioOpen = false;
+  document.querySelectorAll('.audio-ctl.open').forEach(el => el.classList.remove('open'));
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.audioOpen) toggleAudioPanel(); });
 
 // se existir music/tema.* e o usuário ainda não escolheu um modo, o tema passa a ser a trilha padrão
 acharTemaLocal().then(src => {
