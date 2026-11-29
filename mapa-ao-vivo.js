@@ -145,6 +145,7 @@ function mapaRound(L, ev, d) {
   let R;
   try { R = simularRound(cfg); } catch (e) { console.error('IA do round', e); return; }
   mpReset(L, `<div class="am-fh">Round ${ev.r} · ${esc(sim.side[A].team.tag)} ${planoTxt({ ...atkPl, site: R.site })} · ${esc(sim.side[1 - A].team.tag)} em ${setupTxt(defSetup)}</div>`);
+  const rd = mpEl('amRound'); if (rd) rd.textContent = `Round ${ev.r}`;   // o round que está tocando (o motor já avançou para o próximo)
   const D = L.speed >= 1500 && !animOff() ? Math.min(12000, L.speed - 450) : 0;
   tocarRound(L, R, ev, D);
 }
