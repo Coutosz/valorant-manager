@@ -2,8 +2,11 @@
 //  SISTEMA DE PARTIDA DO IGL
 //  - Scouting: win rate por mapa e tendências de cada time
 //  - Planos da pausa tática (ataque x defesa, pedra-papel-tesoura)
-//  - Decisões a cada round: spot, bomb, setup da defesa, economia
-//    e pedidos dos jogadores (lurk solo, entry sem flash)
+//  - Decisões a cada round, em duas etapas:
+//    1) utilitária de info com nome oficial e tecla (ex.: Espreitador (C) da Fade)
+//    2) a call: bomb + execução (padrão, rush, split, fake, default lento) ou setup da
+//       defesa, quem domina qual espaço do mapa, postura (strafe, marcar ponta...),
+//       economia e pedidos dos jogadores
 // =====================================================================
 
 // ---------------- planos ----------------
@@ -31,7 +34,6 @@ const PLAN_M = {
   fake:   { padrao: 6,  stack: 14,  agressivo: -4,  retake: -10, crossfire: 2 },
   lurk:   { padrao: 6,  stack: 8,   agressivo: -16, retake: 4,   crossfire: -8 },
 };
-const RECON = { sova: 'flecha de reconhecimento', fade: 'Assombração', skye: 'pássaro guia', kayo: 'faca ZERO/point', gekko: 'Wingman', tejo: 'drone', cypher: 'câmera', breach: 'Falha Sísmica' };
 
 // ---------------- tendências e scouting ----------------
 function initTend(t) {
@@ -122,30 +124,111 @@ function needDecision(L) {
   return L.igl.decide;
 }
 
+// ---------------- mapa: bombs e áreas (callouts oficiais em mapas.js) ----------------
+const ehSpawn = sup => /Lado/.test(sup);
+const calloutsDe = m => (typeof MAPAS !== 'undefined' && MAPAS[m]) ? MAPAS[m].call : [];
+function sitesDe(m) { const c = calloutsDe(m), s = ['A', 'B', 'C'].filter(x => c.some(k => k[0] === x)); return s.length ? s : ['A', 'B']; }
+const temMeio = m => calloutsDe(m).some(k => k[0] === 'Meio');
+const regioesDe = m => [...sitesDe(m), ...(temMeio(m) ? ['Meio'] : [])];
+function areasDe(m) {
+  const a = calloutsDe(m).filter(k => !ehSpawn(k[0])).map(k => ({ id: k[0] + '|' + k[1], sup: k[0], nome: k[0] + ' ' + k[1] }));
+  return a.length ? a : regioesDe(m).map(r => ({ id: r + '|' + (r === 'Meio' ? 'Centro' : 'Principal'), sup: r, nome: r + ' ' + (r === 'Meio' ? 'Centro' : 'Principal') }));
+}
+const areaNome = id => (id || '').replace('|', ' ');
+
+// quantos defensores em cada região, conforme o setup escondido do adversário
+function distDefesa(setup, regs) {
+  const sites = regs.filter(r => r !== 'Meio'), meio = regs.includes('Meio'), d = Object.fromEntries(regs.map(r => [r, 0]));
+  const espalha = (n, alvo) => { for (let i = 0; i < n; i++) d[alvo[i % alvo.length]]++; };
+  if (setup.startsWith('stack')) { const x = setup.slice(5); d[x] = 4; espalha(1, meio ? ['Meio'] : sites.filter(s => s !== x)); }
+  else if (setup === 'aggro') { if (meio) d.Meio = 2; espalha(meio ? 3 : 5, shuffle(sites.slice())); }
+  else if (setup === 'retake') espalha(sites.length, sites);   // um em cada bomb, o resto recuado
+  else { if (meio) d.Meio = 1; espalha(meio ? 4 : 5, shuffle(sites.slice())); }
+  return d;
+}
+// quantos atacantes indo para cada região, conforme o plano escondido do adversário
+function distAtaque(pl, regs) {
+  const sites = regs.filter(r => r !== 'Meio'), meio = regs.includes('Meio'), x = pl.site, outro = sites.find(s => s !== x), d = Object.fromEntries(regs.map(r => [r, 0]));
+  if (pl.tipo === 'rush') d[x] = 5;
+  else if (pl.tipo === 'padrao') { d[x] = 3; if (meio) { d.Meio = 1; d[outro] += 1; } else d[outro] += 2; }
+  else if (pl.tipo === 'split') { d[x] = 3; if (meio) d.Meio = 2; else d[outro] += 2; }
+  else if (pl.tipo === 'fake') { d[outro] = 3; d[x] = 2; }       // barulho e utilitária no outro bomb
+  else { if (meio) d.Meio = 2; for (const s of sites) d[s] += meio ? 1 : 2; }
+  return d;
+}
+
+// ---------------- utilitária de informação (nome oficial + tecla) ----------------
+// a = ataque, d = defesa
+const UTIL_INFO = { sova: { C: 'ad', E: 'ad' }, fade: { C: 'ad', E: 'ad' }, skye: { Q: 'ad', E: 'a' }, kayo: { E: 'ad' }, gekko: { Q: 'a' }, tejo: { C: 'ad' }, cypher: { E: 'ad', C: 'd' }, killjoy: { Q: 'd' }, deadlock: { Q: 'd' }, raze: { C: 'a' } };
+// drone, lobo, bicho: o próprio jogador conduz, então é mais difícil de enganar
+const UTIL_GUIADA = { sova: 'C', fade: 'C', skye: 'Q', tejo: 'C', gekko: 'Q', raze: 'C' };
+const habDe = (ag, k) => typeof HABIL !== 'undefined' && HABIL[ag] && HABIL[ag][k];
+const habNome = (ag, k) => (habDe(ag, k) || [{ Q: 'Habilidade Q', E: 'Habilidade E', C: 'Habilidade C', X: 'Ultimate' }[k]])[0];
+const habTxt = (ag, k) => `${habNome(ag, k)} (${k})`;
+function habIcon(ag, k) { const h = habDe(ag, k); return h && h[1] ? `<img class="abi" src="${h[1]}" alt="" onerror="this.remove()">` : ''; }
+function utilsInfo(side, comp, atk) {
+  const out = [];
+  side.players.forEach((p, j) => { const u = UTIL_INFO[comp[j]]; if (u) for (const k in u) if (u[k].includes(atk ? 'a' : 'd')) out.push({ j, p, ag: comp[j], k }); });
+  return out;
+}
+
+// ---------------- calls ----------------
+const TIPOS = { padrao: 'Padrão', rush: 'Rush', split: 'Split', fake: 'Fake e vira', lento: 'Default lento' };
+const TIPO_DESC = { padrao: 'execução com utilitária no bomb', rush: 'todo mundo rápido no bomb, antes da rotação', split: 'entra por dois caminhos ao mesmo tempo', fake: 'finge o outro bomb, puxa a rotação e vira', lento: 'espalha, tira utilitária e decide no fim' };
+const POSTURAS = { strafe: 'Strafe / jiggle pra info', ponta: 'Marcar ponta', swing: 'Swing agressivo', dupla: 'Trade em dupla' };
+const POST_DESC = { strafe: 'mostra o boneco rápido e volta, tira a info sem morrer', ponta: 'segura o ângulo fechado e espera o adversário', swing: 'abre o ângulo com tudo, buscando a kill', dupla: 'sempre em dois, um abre e o outro troca' };
+const setupsDe = sites => [['default', 'Padrão 2-1-2'], ...sites.map(s => ['stack' + s, 'Stack ' + s]), ['aggro', 'Agressivo: buscar info'], ['retake', 'Ceder e retake']];
+function setupTxt(s) { return s.startsWith('stack') ? `stack no ${s.slice(5)}` : { default: 'defesa padrão espalhada', aggro: 'defesa agressiva buscando info', retake: 'jogando de retake' }[s]; }
+function planoTxt(p) { return { padrao: `padrão no ${p.site}`, rush: `rush no ${p.site}`, split: `split no ${p.site}`, fake: `fake e entrada no ${p.site}`, lento: `default lento terminando no ${p.site}` }[p.tipo]; }
+// positivo favorece o ATAQUE. Relação com o setup da defesa: stack no mesmo bomb, stack em outro, padrão, agressiva ou retake
+const ATK_CALL = {
+  padrao: { mesmo: -14, outro: 12, default: 2, aggro: 4, retake: -4 },
+  rush:   { mesmo: -18, outro: 16, default: 4, aggro: 7, retake: -12 },
+  split:  { mesmo: -8, outro: 10, default: 6, aggro: -6, retake: -6 },
+  fake:   { mesmo: -12, outro: 12, default: 7, aggro: -3, retake: -6 },
+  lento:  { mesmo: 0, outro: 6, default: 0, aggro: 9, retake: 2 },
+};
+// peso das calls do round (calibrado: leitura certa ≈ 70-80% dos rounds, errada ≈ 25%)
+const CALL_W = 1.65;
+for (const k in ATK_CALL) for (const s in ATK_CALL[k]) ATK_CALL[k][s] = Math.round(ATK_CALL[k][s] * CALL_W);
+const relSetup = (setup, site) => setup === 'stack' + site ? 'mesmo' : setup.startsWith('stack') ? 'outro' : setup;
+// postura contra o jeito que o adversário está jogando o round
+const microDef = setup => setup === 'aggro' ? 'peek' : setup === 'retake' ? 'recuado' : 'segura';
+const microAtk = tipo => tipo === 'rush' ? 'rush' : (tipo === 'split' || tipo === 'fake') ? 'misto' : 'lento';
+const POST_ATK = { strafe: { segura: 5, peek: -2, recuado: 2 }, ponta: { segura: -3, peek: 6, recuado: 4 }, swing: { segura: -4, peek: 3, recuado: 5 }, dupla: { segura: 3, peek: 4, recuado: 0 } };
+const POST_DEF = { strafe: { rush: -4, lento: 5, misto: 2 }, ponta: { rush: 6, lento: -2, misto: 2 }, swing: { rush: -6, lento: 6, misto: 0 }, dupla: { rush: 4, lento: 0, misto: 3 } };
+const ESTILO_ESPACO = { entry: 0.12, lurkAgr: 0.1, iniAgr: 0.08, smokeAgr: 0.06, flex: 0.03, isca: 0, lurkPas: -0.04, ancora: -0.06, suporte: -0.08, smokePas: -0.08 };
+
 // ---------------- decisões do round ----------------
 function makeDecision(L) {
-  const sim = L.sim, me = L.meIsA ? 0 : 1, atk = sim.atk() === me, op = T(L.op), side = sim.side[me];
-  const d = { atk, steps: [] };
+  const sim = L.sim, me = L.meIsA ? 0 : 1, atk = sim.atk() === me, op = T(L.op), side = sim.side[me], m = sim.map;
+  const regs = regioesDe(m), sites = sitesDe(m);
+  const d = { atk, regs, sites, stage: 'info', steps: [], util: utilsInfo(side, sim.comp[me], atk) };
   if (atk) {
-    const pl = L.oppPlan.def, sd = op.stackSide[sim.map] || 'A';
-    const W = { default: 3, stackA: 1, stackB: 1, aggro: 1, retake: 1 };
-    if (pl === 'stack') { W['stack' + sd] += 5; W['stack' + (sd === 'A' ? 'B' : 'A')] += 2; }
+    const pl = L.oppPlan.def, sd = sites.includes(op.stackSide[m]) ? op.stackSide[m] : sites[0];
+    const W = { default: 3, aggro: 1, retake: 1 };
+    for (const s of sites) W['stack' + s] = 0.7;
+    if (pl === 'stack') { W['stack' + sd] += 5; for (const s of sites) if (s !== sd) W['stack' + s] += 1.5; }
     if (pl === 'agressivo') W.aggro += 5;
     if (pl === 'retake') W.retake += 5;
     if (pl === 'padrao' || pl === 'crossfire') W.default += 4;
     d.opp = pickW(W);
-    const rec = side.players.map((p, j) => ({ p, ag: sim.comp[me][j] })).find(x => RECON[x.ag]);
-    if (rec) { d.rec = rec; d.steps.push({ id: 'spot', q: `${rec.p.nick} tem ${RECON[rec.ag]} (${agentName(rec.ag)}). Onde usar?`, opts: [['A', 'Info no A'], ['B', 'Info no B'], ['none', 'Guardar']] }); }
-    d.steps.push({ id: 'site', q: 'Para onde vamos?', opts: [['A', 'Executar A'], ['B', 'Executar B'], ['mid', 'Split pelo Mid'], ['slow', 'Lento, decidir no fim']] });
+    d.dist = distDefesa(d.opp, regs);
+    d.steps.push({ id: 'bomb', q: 'Bomb', opts: sites.map(s => [s, 'Bomb ' + s]) });
+    d.steps.push({ id: 'tipo', q: 'Execução', opts: Object.entries(TIPOS), desc: TIPO_DESC });
   } else {
-    const pl = L.oppPlan.atk, W = { rushA: 1, rushB: 1, default: 2, split: 1, fakeA: 0.6, fakeB: 0.6 };
-    if (pl === 'rapido') { W.rushA += 3; W.rushB += 3; }
-    if (pl === 'lento' || pl === 'dupla' || pl === 'lurk') W.default += 4;
+    const pl = L.oppPlan.atk, W = { padrao: 2, rush: 1, split: 1, fake: 0.7, lento: 2 };
+    if (pl === 'rapido') W.rush += 4;
+    if (pl === 'lento' || pl === 'lurk') W.lento += 4;
+    if (pl === 'dupla') W.padrao += 3;
     if (pl === 'split') W.split += 4;
-    if (pl === 'fake') { W.fakeA += 3; W.fakeB += 3; }
-    d.opp = pickW(W);
-    d.steps.push({ id: 'setup', q: 'Como vamos defender este round?', opts: [['default', 'Padrão 2-1-2'], ['stackA', 'Stack A'], ['stackB', 'Stack B'], ['aggro', 'Agressivo: buscar info'], ['retake', 'Ceder e retake']] });
+    if (pl === 'fake') W.fake += 4;
+    d.opp = { tipo: pickW(W), site: pick(sites) };
+    d.dist = distAtaque(d.opp, regs);
+    d.steps.push({ id: 'setup', q: 'Setup da defesa', opts: setupsDe(sites) });
   }
+  if (!d.util.length) d.stage = 'call';
+  d.steps.push({ id: 'postura', q: 'Postura nos duelos', opts: Object.entries(POSTURAS), desc: POST_DESC });
   const r = sim.round;
   if (r !== 0 && r !== 12 && r < 24 && sim.credits[me] < sim.fullCost(me)) d.steps.push({ id: 'buy', q: `Economia: US$ ${Math.round(sim.credits[me])} por jogador, a compra completa custa ${sim.fullCost(me)}.`, opts: [['eco', 'Eco (salvar)'], ['force', 'Force buy'], ['auto', 'Deixar o time decidir']] });
   // pedido de um jogador
@@ -161,40 +244,63 @@ function makeDecision(L) {
   }
   return d;
 }
-const ATK_T = { A: { default: 0, stackA: -18, stackB: 16, aggro: 4, retake: -4 }, B: { default: 0, stackA: 16, stackB: -18, aggro: 4, retake: -4 }, mid: { default: 5, stackA: 4, stackB: 4, aggro: -6, retake: -6 }, slow: { default: 0, stackA: 6, stackB: 6, aggro: 8, retake: 2 } };
-const DEF_T = {
-  default: { rushA: -2, rushB: -2, default: 0, split: -2, fakeA: 0, fakeB: 0 },
-  stackA: { rushA: 16, rushB: -18, default: -4, split: -6, fakeA: -16, fakeB: 10 },
-  stackB: { rushA: -18, rushB: 16, default: -4, split: -6, fakeA: 10, fakeB: -16 },
-  aggro: { rushA: -8, rushB: -8, default: 12, split: 4, fakeA: 4, fakeB: 4 },
-  retake: { rushA: 4, rushB: 4, default: -6, split: 6, fakeA: 6, fakeB: 6 },
-};
-// peso das calls do round (calibrado: leitura certa ≈ 70-80% dos rounds, errada ≈ 25%)
-const CALL_W = 1.45;
-for (const tb of [ATK_T, DEF_T]) for (const k in tb) for (const s in tb[k]) tb[k][s] = Math.round(tb[k][s] * CALL_W);
-const SETUP_TXT = { default: 'defesa padrão espalhada', stackA: 'stack no A', stackB: 'stack no B', aggro: 'defesa agressiva buscando info', retake: 'jogando de retake', rushA: 'rush no A', rushB: 'rush no B', split: 'split pelos dois lados', fakeA: 'fake no A e entrada no B', fakeB: 'fake no B e entrada no A' };
-const onSite = (setup, s) => ({ default: 2, aggro: 1, retake: 1, stackA: s === 'A' ? 4 : 0, stackB: s === 'B' ? 4 : 0 }[setup]);
 
+// etapa 1: usar (ou guardar) a utilitária de info. O resultado aparece na hora, antes da call
+function infoTxt(d) {
+  const i = d.info, onde = i.onde === 'Meio' ? 'no meio' : 'no ' + i.onde;
+  const res = i.seen >= 3 ? `<b>${i.seen} inimigos!</b> ${d.atk ? 'Parece stack.' : 'Estão vindo pra cá.'}` : i.seen > 0 ? `pegou <b>${i.seen}</b>.` : '<b>ninguém.</b>';
+  return `${habTxt(i.ag, i.k)} ${onde}: ${res}`;
+}
+function usarUtil() {
+  const L = UI.live, d = L.igl.cur, ch = L.igl.choice;
+  if (!d) return;
+  if (ch.util === 'guardar') { d.info = { guardou: true }; d.stage = 'call'; return renderDecision(); }
+  const u = d.util[ch.util];
+  if (!u || !ch.utilOnde) { toast('Escolha a utilitária e onde usar'); return; }
+  const op = T(L.op), real = d.dist[ch.utilOnde] || 0;
+  const dodge = real > 0 && Math.random() < (0.15 + (((op.coll && op.coll.padroes) || 60) - 60) * 0.01) * (UTIL_GUIADA[u.ag] === u.k ? 0.5 : 1);
+  const seen = dodge ? Math.floor(Math.random() * real) : real;   // marotaram: viu menos do que tinha
+  d.info = { ...u, onde: ch.utilOnde, real, seen, dodge };
+  d.stage = 'call';
+  L.feed.push({ c: u.p.nick, t: infoTxt(d), cls: 'igl' });
+  updateLive(false); renderDecision();
+}
+
+const FALA_ATK = { padrao: s => `Padrão ${s}, solta a utilitária e entra junto.`, rush: s => `Rush ${s}! Todo mundo agora, sem parar!`, split: s => `Split ${s}: metade pelo meio, metade pelo principal.`, fake: s => `Fake no outro bomb e vira pro ${s}.`, lento: s => `Calma, joga lento. Se ninguém achar nada, fecha no ${s}.` };
+const FALA_DEF = { default: 'Padrão, 2-1-2, olho na info.', aggro: 'Vamos buscar info, cada um com a sua.', retake: 'Cede e volta junto, guarda utilitária.' };
+const FALA_POST = { strafe: 'Strafe pra info, ninguém morre de graça.', ponta: 'Marca a ponta e espera eles virem.', swing: 'Swing com tudo, vamos buscar a kill.', dupla: 'Sempre em dupla, um abre e o outro troca.' };
 function applyDecision(L, d, ch) {
-  const sim = L.sim, me = L.meIsA ? 0 : 1, op = T(L.op), lines = [], igl = getStarters(myTeam()).find(p => p.id === myTeam().igl);
+  const sim = L.sim, me = L.meIsA ? 0 : 1, op = T(L.op), side = sim.side[me], lines = [], igl = getStarters(myTeam()).find(p => p.id === myTeam().igl);
   const voz = igl ? igl.nick + ' (IGL)' : 'Você (IGL)';
   let mod = 0;
   if (d.atk) {
-    if (ch.spot && ch.spot !== 'none' && d.rec) {
-      const real = onSite(d.opp, ch.spot), dodge = real > 0 && Math.random() < 0.2 + (((op.coll && op.coll.padroes) || 60) - 60) * 0.01, seen = dodge ? 0 : real;
-      lines.push(seen >= 3 ? `${d.rec.p.nick} solta ${RECON[d.rec.ag]} no ${ch.spot}: <b>${seen} inimigos!</b> Parece stack no ${ch.spot}.` : seen > 0 ? `${RECON[d.rec.ag]} do ${d.rec.p.nick} no ${ch.spot} pega <b>${seen}</b>.` : `${RECON[d.rec.ag]} do ${d.rec.p.nick} no ${ch.spot}: <b>não spotou ninguém.</b>`);
-      if (dodge) L.igl.dodged = true;
-      if (ch.site === ch.spot && seen === real && real <= 1) mod += 4;   // utilitária limpou o bomb certo
-    }
-    mod += ATK_T[ch.site][d.opp];
-    lines.push(`"${{ A: 'Vamos A, todo mundo junto!', B: 'B, B, B! Execução no B!', mid: 'Divide pelo mid, pressão nos dois lados.', slow: 'Calma, joga lento, decido no fim.' }[ch.site]}"`);
+    mod += ATK_CALL[ch.tipo][relSetup(d.opp, ch.bomb)];
+    if (d.info && !d.info.guardou && d.info.onde === ch.bomb && d.info.real <= 1 && !d.info.dodge) mod += 3;   // a info confirmou o bomb vazio
+    lines.push(`"${FALA_ATK[ch.tipo](ch.bomb)}"`);
   } else {
-    mod += DEF_T[ch.setup][d.opp];
-    lines.push(`"${{ default: 'Padrão, 2-1-2, olho na info.', stackA: 'Stack A, eles vão vir no A.', stackB: 'Stack B, confia.', aggro: 'Vamos buscar info, cada um com a sua.', retake: 'Cede e volta junto, guarda utilitária.' }[ch.setup]}"`);
+    mod -= ATK_CALL[d.opp.tipo][relSetup(ch.setup, d.opp.site)];
+    lines.push(`"${ch.setup.startsWith('stack') ? `Stack ${ch.setup.slice(5)}, confia.` : FALA_DEF[ch.setup]}"`);
   }
+  if (d.info && d.info.guardou) { mod += 2; lines.push('Guardando a utilitária para o fim do round.'); }
+  // mandar alguém dominar um espaço do mapa
+  if (ch.espJ !== undefined && ch.espJ !== 'none' && ch.espArea) {
+    const j = +ch.espJ, p = side.players[j], sup = ch.espArea.split('|')[0], pres = d.dist[sup] || 0;
+    let ok, v;
+    if (pres === 0) { ok = true; v = 4; }
+    else { ok = Math.random() < clamp(0.58 + (ESTILO_ESPACO[p.style] || 0) + (ovr(p) - 75) * 0.012 - (pres - 1) * 0.2, 0.08, 0.9); v = ok ? 6 : -6; }
+    const sinergia = d.atk ? (sup === ch.bomb || (ch.tipo === 'split' && sup === 'Meio') || (ch.tipo === 'fake' && sup !== ch.bomb)) : pres > 0;
+    if (ok && sinergia) v += 2;
+    mod += v;
+    sim.pconf[me][j] = clamp(sim.pconf[me][j] + (ok ? 2 : -2), -6, 6);
+    d.esp = { j, area: ch.espArea, ok, pres };
+    lines.push(ok ? (pres === 0 ? `${p.nick} domina ${areaNome(ch.espArea)} sem resistência. Espaço livre.` : `${p.nick} ganha o duelo e domina ${areaNome(ch.espArea)}!`) : `${p.nick} tenta dominar ${areaNome(ch.espArea)}, mas tinha ${pres} lá e precisa recuar. Espaço perdido.`);
+  }
+  const pv = (d.atk ? POST_ATK : POST_DEF)[ch.postura][d.atk ? microDef(d.opp) : microAtk(d.opp.tipo)];
+  mod += pv;
+  lines.push(FALA_POST[ch.postura]);
   if (ch.buy && ch.buy !== 'auto') { sim.buyOv[me] = ch.buy; lines.push(ch.buy === 'eco' ? 'Round de eco, salvando para o próximo.' : 'Force buy! Vamos arriscar.'); }
   if (d.ask && ch.ask === 'sim') {
-    const al = antiLurk(op), bom = d.ask.tipo === 'lurk' ? al <= 58 || (al < 64 && Math.random() < 0.5) : (d.ask.tipo === 'entry' ? ((op.coll && op.coll.trade) || 60) < 60 || Math.random() < 0.45 : d.opp === 'default' || d.opp === 'split');
+    const al = antiLurk(op), bom = d.ask.tipo === 'lurk' ? al <= 58 || (al < 64 && Math.random() < 0.5) : (d.ask.tipo === 'entry' ? ((op.coll && op.coll.trade) || 60) < 60 || Math.random() < 0.45 : (d.opp.tipo === 'lento' || d.opp.tipo === 'split'));
     const v = bom ? 8 : -8, j = d.ask.j;
     mod += v;
     sim.pconf[me][j] = clamp(sim.pconf[me][j] + (bom ? 2.5 : -2.5), -6, 6);
@@ -202,18 +308,17 @@ function applyDecision(L, d, ch) {
     lines.push(bom ? `${d.ask.p.nick} sai sozinho... e encontra o espaço! Ganha confiança.` : `${d.ask.p.nick} sai sozinho... e a ${op.tag} estava esperando. Perde confiança.`);
   }
   sim.rmod = me === 0 ? [mod, 0] : [0, mod];
-  d.mod = mod;
+  d.mod = mod; d.ch = { ...ch };
   for (const t of lines) L.feed.push({ c: voz, t, cls: 'igl' });
 }
 function revealAfterRound(L, d) {
   if (!d) return;
   const sim = L.sim, me = L.meIsA ? 0 : 1, h = sim.history[sim.history.length - 1]; if (!h) return;
   const won = h.winner === me;
-  let t = `Leitura: a ${T(L.op).tag} veio com <b>${SETUP_TXT[d.opp]}</b>. `;
-  if (L.igl.dodged) t += 'Eles tinham marotado o spot! ';
+  let t = `Leitura: a ${T(L.op).tag} veio com <b>${d.atk ? setupTxt(d.opp) : planoTxt(d.opp)}</b>. `;
+  if (d.info && d.info.dodge) t += 'Eles tinham marotado a info! ';
   t += d.mod >= 8 ? 'Call certeira.' : d.mod <= -8 ? 'A call não encaixou.' : 'Round equilibrado.';
   L.feed.push({ c: 'Análise', t, cls: won === d.mod >= 0 ? 'igl' : 'dim' });
-  L.igl.dodged = false;
 }
 function aiTimeoutCheck(L) {
   const sim = L.sim, me = L.meIsA ? 0 : 1, opi = 1 - me;
@@ -232,7 +337,7 @@ tickLive = function () {
   const L = UI.live; if (!L || !L.sim || L.sim.done || L.paused) return _tickIGL();
   liveIGLInit(L);
   if (L.igl.wait) return;
-  if (!L.igl.ready && needDecision(L)) { L.igl.cur = makeDecision(L); L.igl.choice = {}; L.igl.wait = true; clearTimeout(L.timer); renderDecision(); return; }
+  if (!L.igl.ready && needDecision(L)) { L.igl.cur = makeDecision(L); L.igl.choice = { espJ: 'none' }; L.igl.wait = true; clearTimeout(L.timer); renderDecision(); return; }
   const d = L.igl.ready ? L.igl.lastD : null;
   L.igl.ready = false;
   aiTimeoutCheck(L);
@@ -240,10 +345,18 @@ tickLive = function () {
   _tickIGL();
   if (L.sim && L.sim.round > before && d) { revealAfterRound(L, d); updateLive(L.sim.done); }
 };
-function chooseDec(id, v) { UI.live.igl.choice[id] = v; renderDecision(); }
+function chooseDec(id, v) {
+  const L = UI.live, ch = L.igl.choice, d = L.igl.cur;
+  ch[id] = v;
+  // ao escolher quem domina o espaço, já sugere uma área (meio, ou o bomb da call)
+  if (id === 'espJ' && v !== 'none' && !ch.espArea && d) { const a = areasDe(L.sim.map); const alvo = a.find(x => x.sup === 'Meio') || a.find(x => x.sup === (ch.bomb || d.sites[0])) || a[0]; if (alvo) ch.espArea = alvo.id; }
+  renderDecision();
+}
 function confirmDecision() {
   const L = UI.live, d = L.igl.cur, ch = L.igl.choice;
+  if (d.stage === 'info') { toast('Primeiro use ou guarde a utilitária'); return; }
   if (d.steps.some(s => !ch[s.id])) { toast('Escolha todas as opções do round'); return; }
+  if (ch.espJ !== 'none' && !ch.espArea) { toast('Escolha a área que ele vai dominar'); return; }
   applyDecision(L, d, ch);
   L.igl.lastD = d; L.igl.cur = null; L.igl.wait = false; L.igl.ready = true;
   renderDecision(); updateLive(false);
@@ -251,18 +364,45 @@ function confirmDecision() {
 }
 function autoDecision() {   // deixa o IGL do time decidir sozinho
   const L = UI.live, d = L.igl.cur; if (!d) return;
-  for (const s of d.steps) if (!L.igl.choice[s.id]) L.igl.choice[s.id] = s.id === 'site' ? pick(['A', 'B', 'mid', 'slow']) : s.id === 'setup' ? pick(['default', 'default', 'stackA', 'stackB', 'retake']) : s.id === 'spot' ? pick(['A', 'B']) : s.id === 'buy' ? 'auto' : 'nao';
+  const ch = L.igl.choice, op = T(L.op);
+  if (d.stage === 'info') { ch.util = 0; ch.utilOnde = pick(d.regs); usarUtil(); }
+  if (d.atk) {
+    const evitar = d.info && d.info.seen >= 3 ? d.info.onde : (Math.random() < 0.6 ? op.stackSide[L.sim.map] : null);
+    ch.bomb = ch.bomb || pick(d.sites.filter(s => s !== evitar).length ? d.sites.filter(s => s !== evitar) : d.sites);
+    ch.tipo = ch.tipo || pickW({ padrao: 3, rush: 1.5, split: 1.5, fake: 1, lento: 2 });
+  } else {
+    const vindo = d.info && d.info.seen >= 3 && d.info.onde !== 'Meio' ? 'stack' + d.info.onde : null;
+    ch.setup = ch.setup || vindo || pickW({ default: 4, aggro: 1, retake: 1 });
+  }
+  ch.postura = ch.postura || pick(Object.keys(POSTURAS));
+  for (const s of d.steps) if (!ch[s.id]) ch[s.id] = s.id === 'buy' ? 'auto' : 'nao';
   confirmDecision();
 }
 function renderDecision() {
   const el = document.getElementById('decision'); if (!el) return;
   const L = UI.live; if (!L || !L.igl || !L.igl.cur) { el.innerHTML = ''; el.className = ''; return; }
-  const d = L.igl.cur, ch = L.igl.choice, op = T(L.op), sd = scoutData(op);
-  const dica = d.atk ? `Scouting: a ${op.tag} defende ${DEF_PLANS[L.oppPlan.def] && Object.entries(sd.def).sort((a, b) => b[1] - a[1])[0] ? DEF_PLANS[Object.entries(sd.def).sort((a, b) => b[1] - a[1])[0][0]].nome.toLowerCase() : ''} com frequência e costuma stackar o ${op.stackSide[L.sim.map]} em ${L.sim.map}.` : `Scouting: no ataque, a ${op.tag} prefere ${ATK_PLANS[Object.entries(sd.atk).sort((a, b) => b[1] - a[1])[0][0]].nome.toLowerCase()}.`;
+  const d = L.igl.cur, ch = L.igl.choice, op = T(L.op), sd = scoutData(op), me = L.meIsA ? 0 : 1, side = L.sim.side[me];
+  const topo = W => Object.entries(W).sort((a, b) => b[1] - a[1])[0][0];
+  const dica = d.atk ? `Scouting: a ${op.tag} costuma ${DEF_PLANS[topo(sd.def)].nome.toLowerCase()} e stackar o ${op.stackSide[L.sim.map]} em ${L.sim.map}.` : `Scouting: no ataque, a ${op.tag} prefere ${ATK_PLANS[topo(sd.atk)].nome.toLowerCase()}.`;
+  const seg = (id, opts, desc) => `<div class="seg">${opts.map(([v, n]) => `<button class="${ch[id] === v ? 'on' : ''}" ${desc && desc[v] ? `title="${esc(desc[v])}"` : ''} onclick="chooseDec('${id}','${v}')">${n}</button>`).join('')}</div>`;
+  let corpo = '';
+  if (d.stage === 'info') {
+    corpo = `<div class="dstep"><p>Utilitária de info: o resultado aparece antes da call</p>
+      <div class="seg">${d.util.map((u, i) => `<button class="${ch.util === i ? 'on' : ''}" onclick="chooseDec('util',${i})">${habIcon(u.ag, u.k)}${esc(habTxt(u.ag, u.k))} <span class="dim">· ${esc(u.p.nick)}</span></button>`).join('')}<button class="${ch.util === 'guardar' ? 'on' : ''}" onclick="chooseDec('util','guardar')">Guardar utilitária</button></div></div>
+      ${ch.util !== 'guardar' ? `<div class="dstep"><p>Onde usar</p>${seg('utilOnde', d.regs.map(r => [r, r === 'Meio' ? 'Meio' : 'Bomb ' + r]))}</div>` : ''}
+      <div class="dstep"><button class="btn acc" onclick="usarUtil()">${ch.util === 'guardar' ? 'Seguir para a call' : 'Usar utilitária'} ${ic('chevR', 'sm')}</button></div>`;
+  } else {
+    const info = d.info && !d.info.guardou ? `<div class="inforev">${habIcon(d.info.ag, d.info.k)}<span><b>${esc(d.info.p.nick)}</b>: ${infoTxt(d)}</span></div>` : '';
+    const areas = areasDe(L.sim.map), grupos = [...new Set(areas.map(a => a.sup))];
+    const espaco = `<div class="dstep"><p>Dominar espaço</p><div class="row wrap" style="gap:8px">
+      <div class="seg"><button class="${ch.espJ === 'none' ? 'on' : ''}" onclick="chooseDec('espJ','none')">Ninguém</button>${side.players.map((p, j) => `<button class="${String(ch.espJ) === String(j) ? 'on' : ''}" onclick="chooseDec('espJ','${j}')">${agIcon(L.sim.comp[me][j], 'xs')} ${esc(p.nick)}</button>`).join('')}</div>
+      ${ch.espJ !== 'none' ? `<select onchange="chooseDec('espArea',this.value)">${grupos.map(g => `<optgroup label="${g === 'Meio' ? 'Meio' : 'Bomb ' + g}">${areas.filter(a => a.sup === g).map(a => `<option value="${esc(a.id)}" ${ch.espArea === a.id ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>`).join('')}</select>` : ''}</div></div>`;
+    corpo = info + d.steps.map(s => s.id === 'postura' ? espaco + `<div class="dstep"><p>${esc(s.q)}</p>${seg(s.id, s.opts, s.desc)}</div>` : `<div class="dstep"><p>${esc(s.q)}</p>${seg(s.id, s.opts, s.desc)}</div>`).join('');
+  }
   el.className = 'decision show';
   el.innerHTML = `<div class="between"><div><div class="eyebrow">Round ${L.sim.round + 1} · ${d.atk ? '⚔ Ataque' : '🛡 Defesa'} · decisão do IGL</div><div class="hint" style="margin-top:4px">${esc(dica)}</div></div>
-    <div class="row"><button class="btn sm ghost" onclick="autoDecision()">IGL decide</button><button class="btn acc" onclick="confirmDecision()">Jogar round ${ic('play', 'sm')}</button></div></div>
-    ${d.steps.map(s => `<div class="dstep"><p>${esc(s.q)}</p><div class="seg">${s.opts.map(([v, n]) => `<button class="${ch[s.id] === v ? 'on' : ''}" onclick="chooseDec('${s.id}','${v}')">${n}</button>`).join('')}</div></div>`).join('')}`;
+    <div class="row"><button class="btn sm ghost" onclick="autoDecision()">IGL decide</button>${d.stage === 'call' ? `<button class="btn acc" onclick="confirmDecision()">Jogar round ${ic('play', 'sm')}</button>` : ''}</div></div>${corpo}`;
+  if (typeof mapaPlano === 'function') mapaPlano();
 }
 const _renderLiveIGL = renderLive;
 renderLive = function (mapEnded) {

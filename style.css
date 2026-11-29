@@ -796,3 +796,12 @@ html.anim-off *,html.anim-off *::before,html.anim-off *::after{animation:none!im
 @keyframes vtUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes vtReveal{from{clip-path:inset(0 0 0 100%);letter-spacing:.3em}to{clip-path:inset(0 0 0 0);letter-spacing:.02em}}
 @keyframes vtProg{to{transform:scaleX(1)}}
+
+/* ---------- decisão do round: utilitária com ícone e tecla, área a dominar ---------- */
+.abi{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:6px}
+.seg button.on .abi{filter:invert(1)}
+.agi.xs{width:20px;height:20px;border-radius:3px;vertical-align:-5px}
+.dstep select{min-width:220px}
+.inforev{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(255,201,77,.08);font-size:14px}
+.inforev .abi{width:24px;height:24px;margin:0}
+
