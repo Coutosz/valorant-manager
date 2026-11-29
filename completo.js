@@ -97,7 +97,7 @@ SCREENS.times = function () {
   return `<div class="page-head"><div><div class="eyebrow">${ts.length} times</div><h1 class="h-xl">Times</h1></div><div class="seg">${LEAGUES.map(L => `<button class="${lg === L.id ? 'on' : ''}" onclick="UI.timesLg='${L.id}';render()">${L.short}</button>`).join('')}</div></div>
   <div class="team-grid">${ts.map(t => { const st = getStarters(t).slice().sort((a, b) => ovr(b) - ovr(a))[0], igl = t.igl && P(t.igl); return `<div class="tcard ${t.id === S.man.team ? 'sel' : ''}" style="--tc:${t.color}" onclick="openTeam('${jsq(t.id)}')">
     <div class="between"><div class="row">${imgT(t, 'm')}<div><div class="tn">${esc(t.name)}</div><div class="meta">${t.fans}k fãs · ${money(t.cash)}</div></div></div><div class="ovrbig" style="color:${ovrColor(teamOvr(t))}">${teamOvr(t)}</div></div>
-    <div class="ppl">⭐ ${st ? esc(st.nick) : '-'} · IGL ${igl ? esc(igl.nick) : '-'} · ${STYLE_NAME[t.tend]}${(t.trophies || []).length ? ` · 🏆 ${t.trophies.length}` : ''}</div></div>`; }).join('')}</div>`;
+    <div class="ppl">Estrela: ${st ? esc(st.nick) : '-'} · IGL ${igl ? esc(igl.nick) : '-'} · ${STYLE_NAME[t.tend]}${(t.trophies || []).length ? ` · ${t.trophies.length} título${t.trophies.length > 1 ? "s" : ""}` : ''}</div></div>`; }).join('')}</div>`;
 };
 SCREENS.conquistas = function () {
   const a = S.ach || {}, n = Object.keys(a).length;

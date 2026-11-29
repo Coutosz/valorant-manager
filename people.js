@@ -59,7 +59,7 @@ function openPress(fx) {
   const me = myTeam(), adv = T(fx.a === me.id ? fx.b : fx.a), v = { tag: me.tag, adv: adv.tag };
   const q = fill(pick(PRESS_Q), v);
   UI.pressFx = fx;
-  modal(`${mhead('Coletiva de imprensa', esc(fx.label))}<div class="mbody"><p class="pressq">🎙️ ${esc(q)}</p>
+  modal(`${mhead('Coletiva de imprensa', esc(fx.label))}<div class="mbody"><p class="pressq">${esc(q)}</p>
   ${PRESS_A.map(a => `<div class="opt" style="margin:8px 0" onclick="answerPress('${a.id}')"><b>${esc(fill(a.txt, v))}</b><small>${a.efeito}</small></div>`).join('')}
   <p class="hint">Sua resposta mexe com o elenco, a torcida e o seu karma, e vai parar no Twitter.</p></div>`, true);
 }

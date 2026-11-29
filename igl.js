@@ -84,8 +84,8 @@ function openScout(fxId) {
     <div class="eyebrow" style="margin-bottom:6px">Pontos fortes</div>${sd.fortes.map(k => `<span class="agchip buff">${COLL_N(k)} ${Math.round(op.coll[k])}</span>`).join('')}
     <div class="eyebrow" style="margin:10px 0 6px">Pontos fracos</div>${sd.fracos.map(k => `<span class="agchip nerf">${COLL_N(k)} ${Math.round(op.coll[k])}</span>`).join('')}
   </div><div>
-    <p class="q" style="margin:0">${sd.antiLurk >= 64 ? `⚠️ <b>Muito bons em trocas 1v1 e caçando lurker solo.</b> Deixar alguém lurkar sozinho contra eles é arriscado.` : sd.antiLurk <= 55 ? `✅ <b>Deixam o flanco aberto.</b> Lurk solo tende a funcionar contra eles.` : 'Defendem o flanco de forma normal.'}</p>
-    <p class="q">⭐ Jogador para marcar: <b>${esc(sd.star ? sd.star.nick : '-')}</b>${sd.igl ? ` · IGL: <b>${esc(sd.igl.nick)}</b>` : ''}. Estilo geral: <b>${STYLE_NAME[op.tend]}</b>.</p>
+    <p class="q" style="margin:0">${sd.antiLurk >= 64 ? `<b>Muito bons em trocas 1v1 e caçando lurker solo.</b> Deixar alguém lurkar sozinho contra eles é arriscado.` : sd.antiLurk <= 55 ? `<b>Deixam o flanco aberto.</b> Lurk solo tende a funcionar contra eles.` : 'Defendem o flanco de forma normal.'}</p>
+    <p class="q">Jogador para marcar: <b>${esc(sd.star ? sd.star.nick : '-')}</b>${sd.igl ? ` · IGL: <b>${esc(sd.igl.nick)}</b>` : ''}. Estilo geral: <b>${STYLE_NAME[op.tend]}</b>.</p>
   </div></div></div>`);
 }
 
@@ -400,7 +400,7 @@ function renderDecision() {
     corpo = info + d.steps.map(s => s.id === 'postura' ? espaco + `<div class="dstep"><p>${esc(s.q)}</p>${seg(s.id, s.opts, s.desc)}</div>` : `<div class="dstep"><p>${esc(s.q)}</p>${seg(s.id, s.opts, s.desc)}</div>`).join('');
   }
   el.className = 'decision show';
-  el.innerHTML = `<div class="between"><div><div class="eyebrow">Round ${L.sim.round + 1} · ${d.atk ? '⚔ Ataque' : '🛡 Defesa'} · decisão do IGL</div><div class="hint" style="margin-top:4px">${esc(dica)}</div></div>
+  el.innerHTML = `<div class="between"><div><div class="eyebrow">Round ${L.sim.round + 1} · ${d.atk ? 'Ataque' : 'Defesa'} · decisão do IGL</div><div class="hint" style="margin-top:4px">${esc(dica)}</div></div>
     <div class="row"><button class="btn sm ghost" onclick="autoDecision()">IGL decide</button>${d.stage === 'call' ? `<button class="btn acc" onclick="confirmDecision()">Jogar round ${ic('play', 'sm')}</button>` : ''}</div></div>${corpo}`;
   if (typeof mapaPlano === 'function') mapaPlano();
   renderPlanbar();
@@ -416,7 +416,7 @@ renderLive = function (mapEnded) {
 };
 function renderPlanbar() {
   const el = document.getElementById('planbar'), L = UI.live; if (!el || !L || !L.igl) return;
-  el.innerHTML = `<span class="lbl">Plano</span><span class="pill">⚔ ${ATK_PLANS[L.igl.plan.atk].nome}</span><span class="pill">🛡 ${DEF_PLANS[L.igl.plan.def].nome}</span>
+  el.innerHTML = `<span class="lbl">Plano</span><span class="pill">Ataque: ${ATK_PLANS[L.igl.plan.atk].nome}</span><span class="pill">Defesa: ${DEF_PLANS[L.igl.plan.def].nome}</span>
   <span class="lbl" style="margin-left:14px">Decisões</span><div class="seg">${[['todos', 'Todo round'], ['importantes', 'Importantes'], ['off', 'Desligadas']].map(([k, n]) => `<button class="${CFG.dmode === k ? 'on' : ''}" onclick="CFG.dmode='${k}';lsSet('vm_cfg',CFG);renderPlanbar()">${n}</button>`).join('')}</div>`;
 }
 // pausa tática: escolher o plano

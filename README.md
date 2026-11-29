@@ -9,7 +9,7 @@ Feito em **HTML, CSS e JavaScript puro**, sem frameworks.
 - Veto de mapas, escolha de composição por mapa e partida "ao vivo" com narração
 - Meta por evento: tier list de S a F e comps; o Kickoff usa as comps reais da VCT 2026 e cada Masters, Stage e Champions traz um patch novo
 - Sistema de partida do IGL: scouting com win rate por mapa e tendências do adversário, plano tático na pausa (ataque x defesa) e decisões a cada round em duas etapas: a utilitária de info com nome e tecla oficiais (Espreitador (C) da Fade, Drone Coruja (C) do Sova...) e depois a call (bomb + padrão, rush, split, fake ou default lento; setup da defesa; quem domina qual área do mapa; postura: strafe, marcar ponta, swing ou trade em dupla; economia e pedidos dos jogadores)
-- Mapa ao vivo: o minimapa oficial grande na partida jogada, com os 10 jogadores se movendo no round (setup, execução, abates, plant, defuse) e a prévia do plano enquanto você decide
+- Mapa ao vivo com IA: o minimapa oficial grande na partida jogada e os 10 jogadores como agentes que andam pelos corredores (A* na grade caminhável de cada mapa). O ataque junta e entra em fila (entry e trade), a defesa segura ângulo e gira, o companheiro corre para trocar, o retake é reunido e coordenado, quem fica em desvantagem recua; smokes, flashes, drones, plant, defuse e explosão com som. Os abates seguem exatamente o resultado do motor
 - Maestria e treino de agentes, IGL de cada time e 6 perfis de técnico com sistema de karma
 - Temporada oficial da VCT: Kickoff → Masters Santiago → Stage 1 → Masters London → Stage 2 → Champions (16 times, com Championship Points)
 - Estilo individual de cada jogador (entry kamikaze, isca, lurker agressivo/passivo, âncora, smoke agressivo/passivo, suporte...) e traços (clutcher, trader, sangue frio)
@@ -64,7 +64,8 @@ A trilha do jogo é o arquivo `music/tema.mp3`, tocado em loop e com volume baix
 | `academy.js` | Academia de base e promoção de jovens |
 | `wellbeing.js` | Burnout e substituição automática |
 | `igl.js` | Scouting, planos táticos e decisões do IGL na partida |
-| `mapa-ao-vivo.js` | Minimapa grande na partida, reprodução de cada round e prévia do plano |
+| `ia-round.js` | IA do round: navegação pelos corredores, papéis, execução, trade, retake e recuo |
+| `mapa-ao-vivo.js` | Minimapa grande na partida, reprodução do round com efeitos e som, prévia do plano |
 | `scrims2.js` | Scrims com pedido, bloco de 3 mapas e modos de treino |
 | `extras.js` | Bootcamp, solo queue, patrocínios, marca, empréstimo e eventos |
 | `completo.js` | Slots de save, conquistas e aba de times |
@@ -74,7 +75,7 @@ A trilha do jogo é o arquivo `music/tema.mp3`, tocado em loop e com volume baix
 | `balance.js` | Balanceamento de longo prazo e aposentadoria |
 | `guia.js` | Guia do Manager dentro do jogo |
 | `tools/baixar_imagens.py` | Baixa as imagens de terceiros para `img/` |
-| `tools/baixar_mapas.py` | Baixa mapas e habilidades oficiais e gera `mapas.js` |
-| `ui.js` / `style.css` | Interface |
+| `tools/baixar_mapas.py` | Baixa mapas e habilidades oficiais e gera `mapas.js` (inclusive a grade caminhável de cada mapa) |
+| `ui.js` / `style.css` / `design.css` | Interface (o `design.css` é a camada final do sistema visual) |
 
 Projeto de fã, sem vínculo com a Riot Games. Dados de elencos e estatísticas: VLR.gg.

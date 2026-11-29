@@ -359,7 +359,7 @@ const SCREENS = {
         <span class="iconbtn round-s ${st ? 'on' : ''}" title="${st ? 'Mandar para o banco' : 'Colocar como titular'}" onclick="event.stopPropagation();toggleStarter('${p.id}')">${ic('swap', 'sm')}</span>
         <span class="iconbtn round-s ${p.listed ? 'on' : ''}" title="${p.listed ? 'Tirar da lista de venda' : 'Colocar à venda'}" onclick="event.stopPropagation();toggleListed('${p.id}')">${ic('dollar', 'sm')}</span>
         <span class="iconbtn round-s" title="Rescindir" onclick="event.stopPropagation();releasePlayer('${p.id}')">${ic('exit', 'sm')}</span>`;
-      return pcard(p, { sel: UI.selP === p.id, acts, label: st ? 'Titular' : 'Reserva', sub: `${p.listed ? '💲 À venda · ' : ''}${p.contract <= 1 ? '⚠ Último ano · ' : ''}${p.trainAg && p.trainAg.length ? 'Treinando: ' + p.trainAg.map(agentName).join(', ') : 'Agentes: ' + p.agents.slice(0, 2).map(agentName).join(', ')}`, click: `UI.selP='${p.id}';render()`, showLogo: false });
+      return pcard(p, { sel: UI.selP === p.id, acts, label: st ? 'Titular' : 'Reserva', sub: `${p.listed ? 'À venda · ' : ''}${p.contract <= 1 ? 'Último ano de contrato · ' : ''}${p.trainAg && p.trainAg.length ? 'Treinando: ' + p.trainAg.map(agentName).join(', ') : 'Agentes: ' + p.agents.slice(0, 2).map(agentName).join(', ')}`, click: `UI.selP='${p.id}';render()`, showLogo: false });
     });
     for (let i = ps.length; i < 7; i++) cards.push(`<div class="pc empty" onclick="goTab('mercado')"><div><div class="plus">+</div><b>Vaga livre</b><small>Vaga ${i + 1} de 7</small></div></div>`);
     const comp = buildComp(getStarters(me));
@@ -578,7 +578,7 @@ function openPlayer(pid) {
     <div><div class="between"><div>${roleTag(p.role)}<div style="margin-top:8px">${p.agents.map(a => `<span class="pill">${a}</span>`).join('')}</div></div>${t ? `<span class="row" style="cursor:pointer" onclick="openTeam('${jsq(t.id)}')">${imgT(t, 'm')}</span>` : ''}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:14px">${[['Mira', p.aim], ['Utilitária', p.util], ['Clutch', p.clutch], ['Liderança', p.lider], ['Moral', p.morale], ['Forma', 50 + p.form * 12]].map(([n, v]) => `<div class="attr" style="grid-template-columns:80px 1fr 30px"><span>${n}</span><div class="bar"><i style="width:${clamp(v, 0, 100)}%;background:${ovrColor(Math.round(v))}"></i></div><b>${Math.round(v)}</b></div>`).join('')}</div>
       <div class="statgrid"><div><b>${s.maps}</b><span>Mapas ${S.season}</span></div><div><b>${s.rds ? ratingOf(s).toFixed(2) : '—'}</b><span>Rating</span></div><div><b>${acsOf(s) || '—'}</b><span>ACS</span></div><div><b>${money(value(p))}</b><span>Valor</span></div></div>
-      <div class="hint">Salário atual ${money(p.sal)} · contrato ${p.contract} temp. · números de origem: rating ${p.src.r}, ACS ${p.src.acs} (VLR 2026)${coachFx().showPot ? ` · <b class="gold">Potencial: ${p.pot >= 4 ? 'Alto ★★★' : p.pot >= 2 ? 'Médio ★★' : 'Baixo ★'}</b>` : ''}${p.titles.length ? ' · 🏆 ' + p.titles.map(esc).join(', ') : ''}</div>
+      <div class="hint">Salário atual ${money(p.sal)} · contrato ${p.contract} temp. · números de origem: rating ${p.src.r}, ACS ${p.src.acs} (VLR 2026)${coachFx().showPot ? ` · <b class="gold">Potencial: ${p.pot >= 4 ? 'Alto ★★★' : p.pot >= 2 ? 'Médio ★★' : 'Baixo ★'}</b>` : ''}${p.titles.length ? ' · Títulos: ' + p.titles.map(esc).join(', ') : ''}</div>
       <div style="margin-top:16px;padding:16px;border:1px solid var(--line-2);background:rgba(255,255,255,.03)">
         <div class="eyebrow" style="margin-bottom:10px">${p.team ? 'Fazer proposta' : 'Contratar agente livre'}</div>
         <div class="row wrap" style="align-items:flex-end">${p.team ? `<div><label class="input-lbl">Oferta ao time (US$ mil)</label><input id="ofFee" type="number" value="${value(p)}" style="width:150px"></div>` : '<input id="ofFee" type="hidden" value="0">'}
@@ -808,7 +808,7 @@ function updateLive(mapEnded) {
   const myI = L.meIsA ? 0 : 1, need = Math.ceil(fx.bo / 2), seriesOver = L.wins[0] >= need || L.wins[1] >= need;
   const atk = sim.done ? null : sim.atk();
   const dots = w => Array.from({ length: need }, (_, k) => `<i class="${k < w ? 'on' : ''}"></i>`).join('');
-  const sideLbl = i => atk === null ? 'Fim de mapa' : atk === i ? '⚔ Ataque' : '🛡 Defesa';
+  const sideLbl = i => atk === null ? 'Fim de mapa' : atk === i ? 'Ataque' : 'Defesa';
   const $ = id => document.getElementById(id);
   $('hudSideA').innerHTML = `<span class="dots">${dots(L.wins[0])}</span>${sideLbl(0)}`;
   $('hudSideB').innerHTML = `${sideLbl(1)}<span class="dots">${dots(L.wins[1])}</span>`;
