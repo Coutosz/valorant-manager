@@ -39,7 +39,8 @@ const roleTag = r => `<span class="role role-${r}">${ic(r, 'sm')} ${r}</span>`;
 const ovrB = o => `<span class="ovr" style="color:${ovrColor(o)}">${o}</span>`;
 
 const MAP_COL = { Abyss: ['#2a3a9a', '#7a6cff'], Ascent: ['#3e6466', '#e2c08a'], Bind: ['#8f4a17', '#f2a65a'], Breeze: ['#0f7470', '#7ff0d8'], Corrode: ['#3d5a3a', '#a6d46a'], Fracture: ['#7a1f30', '#2fd4c4'], Haven: ['#8a6326', '#f0cb6c'], Icebox: ['#1f5a80', '#c4ecff'], Lotus: ['#43306a', '#62d39a'], Pearl: ['#145a78', '#5ee0e0'], Split: ['#6a1f58', '#ff4fa0'], Summit: ['#2f4f6a', '#d8e6f0'], Sunset: ['#8a2c3e', '#ffb36b'] };
-const mapBg = m => { const c = MAP_COL[m] || ['#333', '#777']; return `linear-gradient(120deg,${c[0]} 0%,${c[1]}55 55%,#0b0f14 100%)`; };
+// fundo dos botões de mapa: a faixa oficial do mapa (img/maps, via tools/baixar_mapas.py) sobre o degradê de cor
+const mapBg = m => { const c = MAP_COL[m] || ['#333', '#777'], g = `linear-gradient(120deg,${c[0]} 0%,${c[1]}55 55%,#0b0f14 100%)`, l = typeof MAPAS !== 'undefined' && MAPAS[m] && MAPAS[m].lista; return l ? `linear-gradient(90deg,rgba(11,15,20,.9) 0%,rgba(11,15,20,.45) 60%,rgba(11,15,20,.15) 100%),url('${l}') center/cover no-repeat,${g}` : g; };
 
 // ---------------- imagens ----------------
 function avatarSVG(nick, color) {
