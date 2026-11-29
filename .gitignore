@@ -9,3 +9,4 @@ img/abil/
 .cache_vlr/
 music/*
 !music/LEIA-ME.txt
+dist/

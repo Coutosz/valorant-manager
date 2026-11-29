@@ -42,6 +42,12 @@ Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
 > O segundo baixa os minimapas, as faixas e as telas dos mapas e os ícones das habilidades (valorant-api.com).
 > Sem as imagens o jogo funciona com avatares gerados e mapas desenhados só com os callouts.
 
+### Hospedar (Netlify, GitHub Pages ou qualquer site estático)
+```
+python tools/montar_site.py
+```
+Gera a pasta `dist/` com o jogo pronto (sem a música, que num site público ficaria aberta para download; use `--com-musica` para incluir). No Netlify é só arrastar a pasta `dist/` em https://app.netlify.com/drop.
+
 ### Música de tema
 A trilha do jogo é o arquivo `music/tema.mp3`, tocado em loop e com volume baixo. Coloque ali a música que quiser. A pasta `music/` não vai para o repositório, porque músicas têm direitos autorais.
 
@@ -75,6 +81,7 @@ A trilha do jogo é o arquivo `music/tema.mp3`, tocado em loop e com volume baix
 | `balance.js` | Balanceamento de longo prazo e aposentadoria |
 | `guia.js` | Guia do Manager dentro do jogo |
 | `tools/baixar_imagens.py` | Baixa as imagens de terceiros para `img/` |
+| `tools/montar_site.py` | Monta a pasta `dist/` para hospedar o jogo |
 | `tools/baixar_mapas.py` | Baixa mapas e habilidades oficiais e gera `mapas.js` (inclusive a grade caminhável de cada mapa) |
 | `ui.js` / `style.css` / `design.css` | Interface (o `design.css` é a camada final do sistema visual) |
 

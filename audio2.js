@@ -26,7 +26,8 @@ async function urlTema() {
   return _temaUrl;
 }
 
-let _semTemaAvisado = false;
+// o aviso de "sem música" só faz sentido rodando no seu PC; no site hospedado o jogo segue só com os efeitos
+let _semTemaAvisado = !(location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 async function musicStart() {
   if (!CFG.audio.on || AUDIO.playing) return;
   AUDIO.playing = true;
