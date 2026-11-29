@@ -225,3 +225,23 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.35);box-s
 .role{font-size:12.5px}
 .subbar .tab{font-size:13.5px;font-weight:500}
 .mt .stamp{font-weight:600;border-radius:6px}
+
+/* partida mais limpa: sem fundo borrado atrás do mapa, placar neutro com a cor do time
+   só como faixa, nomes menores (os do adversário mais apagados) */
+.am-bg{display:none}
+.am-wrap{background:radial-gradient(120% 90% at 50% 42%,#121722 0%,#0b0e14 72%)}
+.am-p b{font-size:9.5px;font-weight:500}
+.am-p:not(.me) b{color:rgba(255,255,255,.42)}
+.am-cone{opacity:.6}
+.am-site{color:rgba(255,255,255,.14)}
+.hud{background:var(--s1)}
+.hud .team::before{opacity:.1}
+.hud .team.a{box-shadow:inset 3px 0 0 var(--c)}
+.hud .team.b{box-shadow:inset -3px 0 0 var(--c)}
+.hud .tn{font-style:normal;font-weight:800}
+.hud .center{background:rgba(255,255,255,.02);border-left-color:var(--bd);border-right-color:var(--bd)}
+.hud .center .sc{font-weight:800}
+.timeline{border-radius:12px;border-color:var(--bd);background:var(--s1)}
+.ctrlbar{border-radius:12px;border-color:var(--bd);background:var(--s1)}
+.decision.show{background:var(--s2);border-color:var(--bd2);box-shadow:inset 3px 0 0 var(--gold)}
+.timeline i{border-radius:4px}

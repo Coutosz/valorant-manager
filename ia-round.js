@@ -235,7 +235,7 @@ function simularRound(cfg) {
   const regs = [...sites, ...(temMeio ? ['Meio'] : [])], dist = {};
   for (const r of regs) dist[r] = 0;
   const setup = cfg.defSetup || 'default';
-  if (setup.startsWith('stack')) { const s = setup.slice(5); dist[s] = 4; if (temMeio) dist.Meio = 1; else dist[sites.find(x => x !== s)] = 1; }
+  if (setup.startsWith('stack')) { const s = setup.slice(5), outros = sites.filter(x => x !== s); dist[s] = 3; if (temMeio) dist.Meio = 1; else dist[outros[0]] += 1; dist[outros[outros.length - 1]] += 1; }
   else if (setup === 'aggro') { if (temMeio) dist.Meio = 2; let n = temMeio ? 3 : 5, k = 0; while (n--) dist[sites[k++ % sites.length]]++; }
   else if (setup === 'retake') { for (const s of sites) dist[s] = 1; }
   else { if (temMeio) dist.Meio = 1; let n = temMeio ? 4 : 5, k = 0; while (n--) dist[sites[k++ % sites.length]]++; }
@@ -324,9 +324,12 @@ function simularRound(cfg) {
       const ancoras = new Set();
       for (const s of sites) if (s !== X) { const a = vivos(Df).filter(x => x.regiao === s).sort((p, q) => (q.role === 'Sentinela') - (p.role === 'Sentinela'))[0]; if (a) ancoras.add(a); }
       const vagas = iaPosSite(m, X, 6, entradaDefX);
+      // giram só os 2 mais perto do bomb (o do meio costuma ser o primeiro); o resto segura o lugar.
+      // No retake só quem já está perto vai se juntar; ninguém larga o outro bomb sozinho.
+      const cand = vivos(Df).filter(a => a.regiao !== X && !ancoras.has(a) && a !== (esp && esp.a))
+        .map(a => [a, navLen(navPath(m, a.pos, sitePt))]).sort((p, q) => p[1] - q[1]).map(x => x[0]);
       let n = 0;
-      for (const a of vivos(Df)) {
-        if (a.regiao === X || ancoras.has(a) || a === (esp && esp.a)) continue;
+      for (const a of cand.slice(0, 2)) {
         if (setup === 'retake') { a.job = 'retake'; ir(a, retakeX, 1); continue; }
         a.job = 'gira'; a.regiao = X; a.olhar = reuniaoX; ir(a, vagas[n++ % vagas.length], tipo === 'rush' ? 1.2 : 1);
         meiaVolta.add(a);
