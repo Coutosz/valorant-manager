@@ -1,0 +1,191 @@
+/* =====================================================================
+   DESIGN 2 — camada final do sistema visual
+   - Inter para ler (rótulos, botões, tabelas); Barlow Condensed só para
+     títulos de página, nomes em destaque e números grandes
+   - texto em frase normal: nada de caixa alta com letra espaçada em tudo
+   - superfícies separadas por tom (s1 < s2 < s3), poucas bordas
+   - uma escala de raio (8 / 12 / 16) e de espaço (4 em 4 px)
+   - foco visível no teclado, alvos de toque de 36 px, responsivo 360–1920
+   ===================================================================== */
+:root{
+  --s0:#07090d; --s1:#0d1016; --s2:#13171f; --s3:#1a1f29; --s4:#232936;
+  --bd:rgba(255,255,255,.06); --bd2:rgba(255,255,255,.11);
+  --txt:#eef1f5; --mute:#99a2ae; --dim:#646d7a;
+  --r-sm:8px; --r:12px; --r-lg:16px;
+  --fb:'Inter','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --line:var(--bd); --line-2:var(--bd2); --panel:rgba(13,16,22,.94);
+}
+body{font-family:var(--fb);font-size:14px;line-height:1.5;letter-spacing:-.006em;background:var(--s0);font-feature-settings:'cv11','ss01'}
+.tbl td,.chip b,.hud .sc,.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:2px}
+button:focus:not(:focus-visible){outline:none}
+::selection{background:rgba(255,70,85,.85)}
+
+/* fundo: a arte da estrela é forte só na abertura; nas telas internas vira textura discreta */
+#bg .art{transition:opacity .5s var(--ease)}
+body:not(:has(.landing)) #bg .art{opacity:.12;filter:grayscale(.5)}
+body:not(:has(.landing)) #bg .art .ht,body:not(:has(.landing)) #bg .art .acap{display:none}
+body:has(#liveRoot) #bg .art{opacity:.05}
+
+/* ---------- tipografia ---------- */
+.h-xl{font-family:var(--fh);font-style:normal;font-weight:800;font-size:clamp(30px,3vw,42px);letter-spacing:.005em;line-height:1}
+.h-l{font-family:var(--fb);font-weight:700;text-transform:none;letter-spacing:-.015em;font-size:22px;line-height:1.2}
+.eyebrow{font-family:var(--fb);font-weight:500;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--mute)}
+.page-head{margin-bottom:24px}
+.page-head .eyebrow{margin-bottom:6px}
+.hint{color:var(--mute)}
+.crumb{font-family:var(--fb);font-weight:500;font-size:13px;letter-spacing:0;text-transform:none}
+.crumb .back{border-right-color:var(--bd2)}
+.input-lbl{font-family:var(--fb);font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute)}
+
+/* ---------- topo ---------- */
+.topnav{height:60px;padding:0 16px 0 20px;gap:8px;background:rgba(7,9,13,.82);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--bd)}
+.topnav nav{gap:2px;align-items:center}
+.topnav nav button,.navmore>button{height:34px;font-family:var(--fb);font-weight:500;font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--mute);padding:0 12px;border-radius:8px}
+.topnav nav button:hover,.navmore>button:hover{color:var(--txt);background:rgba(255,255,255,.045)}
+.topnav nav button.on,.navmore.on>button{color:var(--txt);background:rgba(255,255,255,.08)}
+.topnav nav button.on::after,.topnav nav button.on::before,.navmore.on>button::after{display:none}
+.navmore{align-items:center}
+.navdrop{top:calc(100% + 10px);border-radius:12px;background:var(--s2);border:1px solid var(--bd2);padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.navdrop button{font-family:var(--fb);font-weight:500;font-size:13.5px;letter-spacing:0;text-transform:none;padding:8px 12px;border-radius:8px;color:var(--mute)}
+.tn-right{gap:8px}
+.tn-right .btn.adv{background:var(--txt);color:#0b0e14;border-color:transparent;padding:8px 14px}
+.tn-right .btn.adv:hover{background:#fff;color:#0b0e14}
+.brand-r{border-left:1px solid var(--bd);padding:0 6px 0 16px}
+.brand-r .mk{clip-path:none;border-radius:7px;font-style:normal}
+.brand-r span{font-style:normal;font-weight:800;font-size:18px}
+
+/* ---------- página e grade ---------- */
+.page{padding:32px 36px 72px}
+.grid12{gap:16px}
+.panel{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r-lg);box-shadow:none;clip-path:none;overflow:hidden}
+.panel:hover{border-color:var(--bd)}
+.ph{margin:0;padding:18px 20px 6px;border-bottom:0;align-items:center}
+.ph h3{font-family:var(--fb);font-size:15px;font-weight:600;letter-spacing:-.01em;text-transform:none;color:var(--txt)}
+.ph .meta{font-family:var(--fb);font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute)}
+.ph .meta b{display:inline;font-size:12.5px}
+.pb{padding:12px 20px 20px}
+.pb.tight{padding:4px 20px 16px}
+.alert-strip{border-radius:var(--r);border-left-width:0;box-shadow:inset 3px 0 0 var(--acc)}
+
+/* ---------- botões e controles ---------- */
+.btn{font-family:var(--fb);font-weight:600;font-size:13.5px;letter-spacing:0;text-transform:none;border-radius:var(--r-sm);padding:9px 16px;min-height:36px;background:var(--s3);border:1px solid transparent;color:var(--txt);gap:8px;clip-path:none;transition:background .15s,box-shadow .2s,transform .1s}
+.btn:hover{background:var(--s4);border-color:transparent;transform:none}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--txt);color:#0b0e14;border-color:transparent}
+.btn.primary:hover{background:#fff;box-shadow:none}
+.btn.acc{background:var(--acc);color:#fff;border-color:transparent;box-shadow:none}
+.btn.acc:hover{background:#ff5a67;box-shadow:0 8px 24px -8px rgba(255,70,85,.7)}
+.btn.ghost{background:transparent;border-color:var(--bd2)}
+.btn.ghost:hover{background:rgba(255,255,255,.05)}
+.btn.lg{font-size:15px;padding:12px 22px;min-height:46px;border-radius:10px}
+.btn.sm{font-size:12.5px;padding:5px 11px;min-height:30px;letter-spacing:0}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--s2)}
+.iconbtn:hover{background:var(--s3);border-color:var(--bd2)}
+.iconbtn.sq{border-radius:8px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:0;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--bd)}
+.seg button{font-family:var(--fb);font-weight:500;font-size:13px;letter-spacing:0;text-transform:none;border:0;border-radius:7px;padding:6px 12px;color:var(--mute);background:transparent}
+.seg button:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+.seg button.on{background:var(--txt);color:#0b0e14}
+.seg.acc button.on{background:var(--acc);color:#fff}
+.chip{font-family:var(--fb);font-weight:500;font-size:13px;letter-spacing:0;text-transform:none;border-radius:999px;border:1px solid var(--bd);background:var(--s2);padding:6px 12px}
+.tagx{font-family:var(--fb);font-weight:600;font-size:11px;letter-spacing:0;text-transform:none;border-radius:6px;padding:1px 6px}
+input,select,textarea{border-radius:var(--r-sm);background:var(--s2);border:1px solid var(--bd2);padding:9px 12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.35);box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+.opt{border-radius:var(--r);border:1px solid var(--bd);background:var(--s2);padding:12px 14px}
+.opt:hover{border-color:var(--bd2);background:var(--s3)}
+.opt.on{border-color:rgba(255,255,255,.5);background:var(--s3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.opt b{font-family:var(--fb);font-weight:600;font-size:14px;letter-spacing:-.005em;text-transform:none}
+.opt small{font-size:12.5px;line-height:1.45}
+
+/* ---------- tabelas ---------- */
+.tbl th{font-family:var(--fb);font-weight:500;font-size:12px;letter-spacing:0;text-transform:none;color:var(--dim);border-bottom:1px solid var(--bd);padding:8px 10px}
+.tbl td{border-bottom:1px solid rgba(255,255,255,.04);padding:10px}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.tm{font-family:var(--fb);font-weight:600;font-size:14px;letter-spacing:-.005em;text-transform:none}
+.tbl .pos{font-family:var(--fb);font-weight:600;font-size:13px}
+.tbl td.big{font-family:var(--fb);font-weight:600;font-size:14px}
+.tbl tr.click:hover td{background:rgba(255,255,255,.03)}
+.tbl tr.me td{background:rgba(255,255,255,.05)}
+
+/* ---------- cartas, mapas, modal, avisos ---------- */
+.pc{clip-path:none;border-radius:14px;border:1px solid var(--bd)}
+.pc:hover{border-color:var(--bd2)}
+.pc.sel{border-color:rgba(255,255,255,.7)}
+.pc .o small{letter-spacing:.04em}
+.pc .info .rl{font-family:var(--fb);font-weight:500;letter-spacing:0;text-transform:none;font-size:11.5px}
+.pc.empty b{font-family:var(--fb);letter-spacing:0;font-weight:600}
+.pc.empty small{font-family:var(--fb);letter-spacing:0}
+.mt{clip-path:none;border-radius:12px;border-color:var(--bd)}
+.hud{clip-path:none;border-radius:var(--r-lg);border-color:var(--bd);background:var(--s1)}
+#modal{background:rgba(3,4,7,.6);backdrop-filter:blur(8px)}
+.mbox{clip-path:none;border-radius:18px;background:var(--s1);border:1px solid var(--bd2);box-shadow:0 40px 120px rgba(0,0,0,.6)}
+#toast{font-family:var(--fb);font-weight:600;font-size:14px;letter-spacing:0;text-transform:none;border-radius:12px;padding:11px 18px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.decision.show{border:1px solid rgba(255,201,77,.3);border-radius:14px;background:linear-gradient(180deg,rgba(255,201,77,.07),transparent 120px),var(--s2)}
+.dstep p{font-size:13px;font-weight:600;color:var(--mute)}
+.planbar{border-radius:12px;border-color:var(--bd);background:var(--s1)}
+.planbar .lbl{font-family:var(--fb);letter-spacing:0;text-transform:none;font-size:12.5px;font-weight:500}
+.planbar .pill{border-radius:999px}
+
+/* ---------- abertura ---------- */
+.kicker{font-family:var(--fb);font-weight:600;letter-spacing:.08em;font-size:12px}
+.title{font-style:normal}
+.title small{letter-spacing:.3em;font-style:normal}
+.title span{font-style:normal}
+.land-meta span{font-family:var(--fb);letter-spacing:0;text-transform:none;font-size:12px}
+
+/* ---------- tablet ---------- */
+@media (max-width:1100px){
+  .page{padding:24px 20px 64px}
+  .roster-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* ---------- celular ---------- */
+@media (max-width:760px){
+  .topnav{height:auto;flex-wrap:wrap;padding:8px 12px 0;gap:6px;row-gap:4px}
+  .topnav nav{order:2;flex:1 0 100%;overflow-x:auto;margin:0 -12px;padding:2px 12px 8px;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+  .topnav nav button{flex-shrink:0}
+  .tn-right{order:1;width:100%;justify-content:flex-end}
+  .tn-right .btn.adv{font-size:13px;padding:7px 12px}
+  .brand-r{display:none}
+  .navmore{display:contents}
+  .navmore>button{display:none}
+  .navdrop{display:contents!important}
+  .navdrop button{width:auto;flex-shrink:0;height:34px;padding:0 12px}
+  .page{padding:18px 14px 64px}
+  .page-head{flex-direction:column;align-items:flex-start;gap:12px}
+  .h-xl{font-size:30px}
+  .grid12{gap:12px}
+  .grid12>*{grid-column:1/-1!important}
+  .pb{overflow-x:auto}
+  .roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+  .opt-tiles{grid-template-columns:1fr 1fr!important}
+  .seg{max-width:100%}
+  #bg .art{display:none}
+  .landing{padding:56px 20px 32px;min-height:auto;display:flex;flex-direction:column}
+  .land-foot{position:static;margin-top:32px;line-height:1.5}
+  .pc .acts{gap:5px;right:7px;top:7px}
+  .pc .acts .iconbtn{width:28px;height:28px;border-radius:8px}
+  .pc .acts .iconbtn .ic{width:14px;height:14px}
+  .tagline{font-size:16px}
+  .mbox{border-radius:16px 16px 0 0;max-height:92vh}
+  #modal{align-items:flex-end;padding:0}
+}
+@media (max-width:420px){
+  .opt-tiles{grid-template-columns:1fr!important}
+  .roster-grid .pc .info .nk{font-size:20px}
+}
+
+/* rótulos, legendas e metadados em frase normal (a fonte condensada em caixa alta fica
+   só para identidade: nomes de jogador, de time, de mapa, títulos e o letreiro de ACE) */
+.h-m,.kv,.conf,.calhead b,.cal-legend,.post .who .kind,.feed-head-link,.selbar,.subbar .tab,.status-empty,.attr,.statgrid span,
+.mt .ms,.mt .stamp,.veto-msg,.vs-hero .sub,.vs-hero .mid small,.cmpbar .mname,.hud .side,.hud .center .mp,.hud .center .rd,
+.ctrlbar .lbl,.sb .agent,.cl .who,.pager,.bracket .col h4,.bm div,.upl,.agt em,.tierag small,.cpm,.cpo small,.stylechip,
+.collrow b,.audio-pop label,.chem,.burn-tag,.slot b,.ach b,.edrow,.role,.radar text,.coachinfo .cn,.acadc b,.histrow .hn,.navmore>button,.navdrop button{
+  font-family:var(--fb);text-transform:none;letter-spacing:0}
+.kv,.conf,.cal-legend,.statgrid span,.mt .ms,.cl .who,.sb .agent,.agt em,.tierag small,.cpo small,.audio-pop label,.chem,.burn-tag,.radar text{font-weight:500}
+.calhead b,.collrow b,.slot b,.ach b,.acadc b,.histrow .hn,.coachinfo .cn,.stylechip,.role,.bracket .col h4,.cpm,.h-m{font-weight:600}
+.ph .meta b{display:block}
+.role{font-size:12.5px}
+.subbar .tab{font-size:13.5px;font-weight:500}
+.mt .stamp{font-weight:600;border-radius:6px}
