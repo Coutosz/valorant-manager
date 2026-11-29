@@ -140,7 +140,7 @@ const areaNome = id => (id || '').replace('|', ' ');
 function distDefesa(setup, regs) {
   const sites = regs.filter(r => r !== 'Meio'), meio = regs.includes('Meio'), d = Object.fromEntries(regs.map(r => [r, 0]));
   const espalha = (n, alvo) => { for (let i = 0; i < n; i++) d[alvo[i % alvo.length]]++; };
-  if (setup.startsWith('stack')) { const x = setup.slice(5); d[x] = 4; espalha(1, meio ? ['Meio'] : sites.filter(s => s !== x)); }
+  if (setup.startsWith('stack')) { const x = setup.slice(5), outros = sites.filter(s => s !== x); d[x] = 3; if (meio) d.Meio = 1; else d[outros[0]]++; d[outros[outros.length - 1]]++; }   // stack realista: 3 + meio + âncora
   else if (setup === 'aggro') { if (meio) d.Meio = 2; espalha(meio ? 3 : 5, shuffle(sites.slice())); }
   else if (setup === 'retake') espalha(sites.length, sites);   // um em cada bomb, o resto recuado
   else { if (meio) d.Meio = 1; espalha(meio ? 4 : 5, shuffle(sites.slice())); }
