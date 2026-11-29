@@ -713,7 +713,7 @@ function compPicker() {
 }
 function startLive() {
   const L = UI.live;
-  L.fx.res = null; L.wins = [0, 0]; L.mapIdx = 0; L.maps = L.veto.maps.map(x => x.m); L.speed = 2800;
+  L.fx.res = null; L.wins = [0, 0]; L.mapIdx = 0; L.maps = L.veto.maps.map(x => x.m); L.speed = 6500;
   nextMap();
 }
 function nextMap() {
@@ -816,7 +816,7 @@ function updateLive(mapEnded) {
   $('hudRound').textContent = `${sim.done ? 'Encerrado' : 'Round ' + (sim.round + 1)} · MD${fx.bo}`;
   $('timeline').innerHTML = sim.history.map(h => `${h.r === 13 || h.r === 25 ? '<span class="half"></span>' : ''}<i title="R${h.r}: ${esc(sim.side[h.winner].team.tag)} (${h.how})" style="background:${h.winner === 0 ? A.color : B.color}">${h.how.includes('defuse') ? '✓' : h.how.includes('explod') ? '✹' : h.how.includes('tempo') ? '◷' : ''}</i>`).join('') || '<span class="hint">Os rounds aparecem aqui</span>';
   $('ctrlbar').innerHTML = mapEnded ? `<span class="h-m">${sim.score[0] > sim.score[1] ? esc(A.name) : esc(B.name)} vence ${sim.map}</span><span class="grow"></span><button class="btn acc" onclick="continueSeries()">${seriesOver ? 'Ver resultado da série' : 'Próximo mapa: ' + L.maps[L.mapIdx + 1]} ${ic('chevR', 'sm')}</button>`
-    : `<span class="lbl">Velocidade</span><div class="seg"><button class="${L.paused ? 'on' : ''}" title="Pausar" onclick="pauseLive()">${ic('pause', 'sm')}</button><button class="${!L.paused && L.speed === 5000 ? 'on' : ''}" title="Lento" onclick="setSpeed(5000)">${ic('play', 'sm')}</button><button class="${!L.paused && L.speed === 2800 ? 'on' : ''}" onclick="setSpeed(2800)">1x</button><button class="${!L.paused && L.speed === 160 ? 'on' : ''}" title="Rápido" onclick="setSpeed(160)">${ic('ff', 'sm')}</button><button title="Pular mapa" onclick="skipMap()">${ic('skip', 'sm')}</button></div>
+    : `<span class="lbl">Velocidade</span><div class="seg"><button class="${L.paused ? 'on' : ''}" title="Pausar" onclick="pauseLive()">${ic('pause', 'sm')}</button><button class="${!L.paused && L.speed === 11000 ? 'on' : ''}" title="Lento" onclick="setSpeed(11000)">${ic('play', 'sm')}</button><button class="${!L.paused && L.speed === 6500 ? 'on' : ''}" onclick="setSpeed(6500)">1x</button><button class="${!L.paused && L.speed === 160 ? 'on' : ''}" title="Rápido" onclick="setSpeed(160)">${ic('ff', 'sm')}</button><button title="Pular mapa" onclick="skipMap()">${ic('skip', 'sm')}</button></div>
     <span class="lbl" style="margin-left:10px">Estilo</span><div class="seg acc">${STYLES.map(s => `<button class="${sim.side[myI].tac.style === s ? 'on' : ''}" onclick="liveStyle('${s}')">${STYLE_NAME[s]}</button>`).join('')}</div>
     <span class="grow"></span><button class="btn sm" ${sim.timeouts[myI] ? '' : 'disabled'} onclick="liveTimeout()">${ic('clock', 'sm')} Pausa tática (${sim.timeouts[myI]})</button>`;
   const r = Math.max(1, sim.round);
