@@ -403,6 +403,7 @@ function renderDecision() {
   el.innerHTML = `<div class="between"><div><div class="eyebrow">Round ${L.sim.round + 1} · ${d.atk ? '⚔ Ataque' : '🛡 Defesa'} · decisão do IGL</div><div class="hint" style="margin-top:4px">${esc(dica)}</div></div>
     <div class="row"><button class="btn sm ghost" onclick="autoDecision()">IGL decide</button>${d.stage === 'call' ? `<button class="btn acc" onclick="confirmDecision()">Jogar round ${ic('play', 'sm')}</button>` : ''}</div></div>${corpo}`;
   if (typeof mapaPlano === 'function') mapaPlano();
+  renderPlanbar();
 }
 const _renderLiveIGL = renderLive;
 renderLive = function (mapEnded) {

@@ -24,13 +24,16 @@ function tone(dest, { f, t = 0, d = 0.4, type = 'sine', v = 0.2, a = 0.01, r = 0
   if (lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); node = fl; }
   node.connect(g); g.connect(dest); o.start(t0); o.stop(t0 + d + 0.05);
 }
-function noise(dest, { t = 0, d = 0.08, v = 0.05, hp = 6000 }) {
+function noise(dest, { t = 0, d = 0.08, v = 0.05, hp = 6000, lp = 0, sopro = false }) {
   const ctx = AUDIO.ctx, t0 = ctx.currentTime + t;
   const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * d), ctx.sampleRate), ch = buf.getChannelData(0);
-  for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+  // sopro: sobe e desce devagar (smoke); senão, ataque seco (tiro, explosão)
+  for (let i = 0; i < ch.length; i++) { const k = i / ch.length; ch[i] = (Math.random() * 2 - 1) * (sopro ? Math.sin(Math.PI * k) : 1 - k); }
   const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
   s.buffer = buf; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = v;
-  s.connect(f); f.connect(g); g.connect(dest); s.start(t0);
+  let fim = f;
+  if (lp) { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.setValueAtTime(lp, t0); if (sopro) l.frequency.exponentialRampToValueAtTime(Math.max(80, lp * 0.3), t0 + d); f.connect(l); fim = l; }
+  s.connect(f); fim.connect(g); g.connect(dest); s.start(t0);
 }
 
 // ---------------- efeitos sonoros ----------------
@@ -43,6 +46,18 @@ const SFX = {
   loss: () => [64, 62, 59].forEach((n, i) => tone(AUDIO.sfx, { f: mtof(n), t: i * 0.18, d: 0.9, v: 0.06, a: 0.02, r: 0.7, type: 'sine' })),
   round: () => tone(AUDIO.sfx, { f: 990, d: 0.06, v: 0.03, a: 0.003, r: 0.05 }),
   big: () => [79, 84, 88].forEach((n, i) => tone(AUDIO.sfx, { f: mtof(n), t: i * 0.06, d: 0.6, v: 0.06, a: 0.005, r: 0.5, type: 'triangle' })),
+  // ação no mapa ao vivo: curtos, secos e baixos (tocam muitas vezes por round)
+  tiro: () => { noise(AUDIO.sfx, { d: 0.06, v: 0.045, hp: 700, lp: 5200 }); tone(AUDIO.sfx, { f: 140, d: 0.09, v: 0.06, a: 0.002, r: 0.08, slide: 0.45 }); noise(AUDIO.sfx, { t: 0.085, d: 0.05, v: 0.028, hp: 900, lp: 4200 }); },
+  abate: () => tone(AUDIO.sfx, { f: 1568, d: 0.16, v: 0.03, a: 0.003, r: 0.14, type: 'triangle' }),
+  trade: () => [1175, 1568].forEach((f, i) => tone(AUDIO.sfx, { f, t: i * 0.06, d: 0.1, v: 0.028, a: 0.003, r: 0.08, type: 'triangle' })),
+  smoke: () => noise(AUDIO.sfx, { d: 0.9, v: 0.035, hp: 120, lp: 1100, sopro: true }),
+  flash: () => { tone(AUDIO.sfx, { f: 2400, d: 0.32, v: 0.02, a: 0.004, r: 0.28, slide: 1.5 }); noise(AUDIO.sfx, { d: 0.16, v: 0.018, hp: 3500 }); },
+  drone: () => tone(AUDIO.sfx, { f: 210, d: 0.55, v: 0.016, a: 0.05, r: 0.3, type: 'sawtooth', lp: 800, slide: 1.25 }),
+  chamada: () => tone(AUDIO.sfx, { f: 620, d: 0.12, v: 0.03, a: 0.005, r: 0.1, slide: 1.2 }),
+  beep: () => [0, 0.16].forEach(t => tone(AUDIO.sfx, { f: 1320, t, d: 0.07, v: 0.03, a: 0.003, r: 0.05 })),
+  plant: () => { [0, 0.12, 0.24].forEach(t => tone(AUDIO.sfx, { f: 1480, t, d: 0.06, v: 0.035, a: 0.003, r: 0.05 })); tone(AUDIO.sfx, { f: 196, t: 0.32, d: 0.6, v: 0.045, a: 0.01, r: 0.5, type: 'triangle' }); },
+  defuse: () => [72, 76, 79, 84].forEach((n, i) => tone(AUDIO.sfx, { f: mtof(n), t: i * 0.07, d: 0.5, v: 0.04, a: 0.01, r: 0.4, type: 'triangle' })),
+  boom: () => { tone(AUDIO.sfx, { f: 92, d: 1.1, v: 0.16, a: 0.005, r: 1, slide: 0.3 }); noise(AUDIO.sfx, { d: 1.0, v: 0.08, hp: 40, lp: 700 }); },
 };
 function sfx(name) { if (!CFG.audio.on || !audioInit()) return; if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume(); try { (SFX[name] || SFX.click)(); } catch (e) { } }
 
