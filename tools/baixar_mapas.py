@@ -4,7 +4,8 @@
 - img/maps/<mapa>-lista.png   faixa do mapa (botões de veto e de mapa)
 - img/maps/<mapa>-splash.jpg  tela de carregamento (fundo do mapa ao vivo)
 - img/abil/<agente>-<tecla>.png  ícone de cada habilidade
-- mapas.js                    callouts com posição no minimapa + nome e tecla das habilidades
+- mapas.js                    callouts com posição no minimapa, grade caminhável de cada mapa
+                              (para a IA andar pelos corredores) e nome e tecla das habilidades
 
 As imagens pertencem à Riot Games, por isso não ficam no repositório (a pasta img/ é ignorada).
 Uso (na raiz do projeto):  python tools/baixar_mapas.py
@@ -73,6 +74,78 @@ def salvar_splash(url, base):
     return rel_jpg
 
 
+# ---------------- grade caminhável (navegação da IA no mapa ao vivo) ----------------
+NAV = 128   # células por lado (cada célula = 8 px do minimapa de 1024)
+# callouts que a API põe no lugar errado
+SPAWN_FIX = {'Summit': {'no Lado Atacante': (0.49, 0.93)}}
+
+
+def grade_nav(rel_png):
+    """Chão = pixel opaco que não é a linha branca de parede. Célula caminhável se >= 55% dela for chão."""
+    from PIL import Image, ImageChops
+    im = Image.open(os.path.join(RAIZ, rel_png)).convert('RGBA')
+    r, g, b, a = im.split()
+    opaco = a.point(lambda v: 255 if v > 160 else 0)
+    branco = ImageChops.darker(ImageChops.darker(r, g), b).point(lambda v: 255 if v > 215 else 0)
+    chao = ImageChops.subtract(opaco, branco)
+    media = chao.resize((NAV, NAV), Image.BOX)
+    px = media.load()
+    return [[1 if px[x, y] >= 0.55 * 255 else 0 for x in range(NAV)] for y in range(NAV)]
+
+
+def vizinhos(g, x, y):
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            X, Y = x + dx, y + dy
+            if (dx or dy) and 0 <= X < NAV and 0 <= Y < NAV and g[Y][X] and (dx == 0 or dy == 0 or g[y][X] or g[Y][x]):
+                yield X, Y
+
+
+def maior_regiao(g):
+    """Só a maior área conectada vale (tira ilhas e bordas soltas)."""
+    vis, melhor = set(), set()
+    for y in range(NAV):
+        for x in range(NAV):
+            if g[y][x] and (x, y) not in vis:
+                comp, fila = {(x, y)}, [(x, y)]
+                vis.add((x, y))
+                while fila:
+                    for v in vizinhos(g, *fila.pop()):
+                        if v not in vis:
+                            vis.add(v); comp.add(v); fila.append(v)
+                if len(comp) > len(melhor):
+                    melhor = comp
+    return [[1 if (x, y) in melhor else 0 for x in range(NAV)] for y in range(NAV)]
+
+
+def no_chao(g, x, y, raio=6):
+    """Leva o callout para a célula de chão mais próxima (None se estiver longe demais do mapa)."""
+    cx, cy, best = int(x * NAV), int(y * NAV), None
+    for dy in range(-raio, raio + 1):
+        for dx in range(-raio, raio + 1):
+            X, Y = cx + dx, cy + dy
+            if 0 <= X < NAV and 0 <= Y < NAV and g[Y][X]:
+                d = dx * dx + dy * dy
+                if best is None or d < best[0]:
+                    best = (d, X, Y)
+    if not best:
+        return None
+    if best[0] <= 2:
+        return x, y
+    return round((best[1] + 0.5) / NAV, 3), round((best[2] + 0.5) / NAV, 3)
+
+
+def codificar(g):
+    import base64
+    bits = bytearray(NAV * NAV // 8)
+    for y in range(NAV):
+        for x in range(NAV):
+            if g[y][x]:
+                i = y * NAV + x
+                bits[i >> 3] |= 1 << (i & 7)
+    return base64.b64encode(bytes(bits)).decode()
+
+
 def norm(s):
     return re.sub(r'[^a-z0-9]', '', s.lower())
 
@@ -93,18 +166,33 @@ def main():
             continue
         s = norm(nome)
         xm, ym, xa, ya = m['xMultiplier'], m['yMultiplier'], m['xScalarToAdd'], m['yScalarToAdd']
-        call = []
+        mini = salvar_png(m.get('displayIcon'), f'img/maps/{s}.png')
+        try:
+            g = maior_regiao(grade_nav(mini)) if mini else None
+        except ImportError:
+            g = None   # sem Pillow: o mapa ao vivo anda em linha reta
+        call, fora = [], []
         for c in m['callouts']:
             loc = c['location']
             x, y = loc['y'] * xm + xa, loc['x'] * ym + ya   # fórmula oficial da valorant-api (eixos trocados)
+            fix = SPAWN_FIX.get(nome, {}).get(c['superRegionName'])
+            if fix and re.search('Surgimento|Base', c['regionName']):
+                x, y = fix
+            if g:
+                p = no_chao(g, x, y)
+                if not p:
+                    fora.append(c['superRegionName'] + ' ' + c['regionName']); continue
+                x, y = p
             call.append([c['superRegionName'], c['regionName'], round(x, 3), round(y, 3)])
         MAPAS[nome] = {
-            'mini': salvar_png(m.get('displayIcon'), f'img/maps/{s}.png'),
+            'mini': mini,
             'lista': salvar_png(m.get('listViewIcon'), f'img/maps/{s}-lista.png'),
             'splash': salvar_splash(m.get('splash'), f'img/maps/{s}-splash'),
             'call': call,
         }
-        print(f'  {nome}: {len(call)} callouts')
+        if g:
+            MAPAS[nome]['nav'] = codificar(g)
+        print(f'  {nome}: {len(call)} callouts' + (f' (fora do mapa, ignorados: {", ".join(fora)})' if fora else ''))
 
     api_ag = {norm(a['displayName']): a for a in json_api('/agents?language=pt-BR&isPlayableCharacter=true')}
     HABIL = {}
