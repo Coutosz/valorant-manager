@@ -171,6 +171,42 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.35);box-s
   .mbox{border-radius:16px 16px 0 0;max-height:92vh}
   #modal{align-items:flex-end;padding:0}
 }
+/* placar da partida: compacto em telas pequenas (nome do time encolhe, placar menor) */
+@media (max-width:900px){
+  .hud{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .hud .team{padding:12px 14px;gap:10px;min-width:0}
+  .hud .team>div{min-width:0}
+  .hud .tn{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud .center{min-width:0;padding:8px 14px}
+  .hud .center .sc{font-size:44px;gap:8px}
+}
+@media (max-width:560px){
+  .hud .team>.logo{display:none}
+  .hud .team{padding:10px}
+  .hud .tn{font-size:15px}
+  .hud .side{font-size:11px;gap:6px}
+  .hud .dots i{width:7px;height:7px}
+  .hud .center{padding:6px 8px}
+  .hud .center .sc{font-size:30px;gap:6px}
+  .hud .center .mp,.hud .center .rd{font-size:10.5px;white-space:nowrap}
+  .ctrlbar{flex-wrap:wrap;gap:8px}
+}
+/* partida no celular: o mapa vem logo depois do placar; controles e plano depois */
+@media (max-width:760px){
+  #liveRoot{display:flex;flex-direction:column}
+  #liveRoot>.hud{order:1}
+  #liveRoot>.arena{order:2}
+  #liveRoot>.timeline{order:3}
+  #liveRoot>.ctrlbar{order:4}
+  #liveRoot>.planbar{order:5}
+  #liveRoot>.live-grid{order:6}
+  .arena{gap:10px}
+  .arena-side{padding:10px}
+}
+@media (max-width:560px){
+  .decision.show>.between{flex-direction:column;align-items:stretch;gap:10px}
+  .decision.show>.between .row{justify-content:space-between}
+}
 @media (max-width:420px){
   .opt-tiles{grid-template-columns:1fr!important}
   .roster-grid .pc .info .nk{font-size:20px}

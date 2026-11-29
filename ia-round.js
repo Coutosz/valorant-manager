@@ -202,7 +202,7 @@ function simularRound(cfg) {
   const ag = (i, j) => W.ag.find(a => a.i === i && a.j === j);
   const vivos = i => W.ag.filter(a => a.i === i && a.alive);
   const nosso = cfg.postura ? cfg.postura.i : -1, post = cfg.postura ? cfg.postura.tipo : '';
-  const VEL = 0.042;   // unidades do mapa por segundo correndo
+  const VEL = 0.048;   // unidades do mapa por segundo correndo
   function ir(a, alvo, spd = 1) {
     if (!alvo) return;
     if (a.goal && iaD(a.goal, alvo) < 0.004 && a.path) { a.spd = spd; return; }
@@ -319,7 +319,7 @@ function simularRound(cfg) {
       evt('chamada', { txt: `Fake no ${outro}`, i: A });
     }
     // defesa reage à execução: gira para o bomb (exceto quem fica de âncora)
-    if (W.execT !== null && !W.girou && t > W.execT + iaRand(1.2, 2.4)) {
+    if (W.execT !== null && !W.girou && t > W.execT + (tipo === 'rush' ? iaRand(0.4, 0.9) : iaRand(1.2, 2.4))) {   // rush: a defesa ouve e gira na hora
       W.girou = true;
       const ancoras = new Set();
       for (const s of sites) if (s !== X) { const a = vivos(Df).filter(x => x.regiao === s).sort((p, q) => (q.role === 'Sentinela') - (p.role === 'Sentinela'))[0]; if (a) ancoras.add(a); }
@@ -328,7 +328,7 @@ function simularRound(cfg) {
       for (const a of vivos(Df)) {
         if (a.regiao === X || ancoras.has(a) || a === (esp && esp.a)) continue;
         if (setup === 'retake') { a.job = 'retake'; ir(a, retakeX, 1); continue; }
-        a.job = 'gira'; a.regiao = X; a.olhar = reuniaoX; ir(a, vagas[n++ % vagas.length], 1);
+        a.job = 'gira'; a.regiao = X; a.olhar = reuniaoX; ir(a, vagas[n++ % vagas.length], tipo === 'rush' ? 1.2 : 1);
         meiaVolta.add(a);
       }
       evt('chamada', { txt: setup === 'retake' ? 'Defesa cede e junta pro retake' : `Defesa gira pro ${X}`, i: Df });
@@ -376,7 +376,7 @@ function simularRound(cfg) {
     // primeiro duelo pode sair antes da execução se os dois já se encontraram (meio, agressivo, espaço)
     const encontro = ve && d < 0.2 && t > 7;
     if (t < P.cedo && !(P.k === 0 && encontro)) { aproxima(P, t > P.cedo - 2.5); return; }
-    if (ve && d < 0.3) {
+    if (ve && d < 0.34) {
       if (P.reacao === null) P.reacao = t + (P.tr ? 0.15 : iaRand(0.25, 0.6)) - (K.i === nosso && post === 'swing' ? 0.1 : 0);
       if (t >= P.reacao) dispara(P);
       return;
@@ -388,19 +388,27 @@ function simularRound(cfg) {
   function aproxima(P, agora) {
     if (!agora) return;
     const { K, V } = P;
-    // quem anda até o duelo: o ataque antes do plant, a defesa depois (retake)
+    // quem anda até o duelo é quem está longe da ação (bomb atacado ou spike): o
+    // defensor do outro bomb gira para a briga, em vez de o rusher atravessar o mapa.
+    // Perto da ação: o ataque entra antes do plant, a defesa entra no retake.
+    const foco = W.spike || sitePt, dK = iaD(K.pos, foco), dV = iaD(V.pos, foco);
     const atkMove = W.plantT === null;
-    const mover = (K.atk === atkMove ? K : V), outro2 = mover === K ? V : K;
+    let mover = Math.abs(dK - dV) > 0.08 ? (dK > dV ? K : V) : (K.atk === atkMove ? K : V);
+    if (mover.trava) mover = mover === K ? V : K;
+    const outro2 = mover === K ? V : K;
     if (!mover.alive) return;
     // persegue a posição real do outro pelo corredor (o tiro sai assim que um enxerga o outro)
     const semVer = parado(mover) && !navLOS(m, mover.pos, outro2.pos);   // parede fina no meio: dá a volta
-    if (!mover.goal || iaD(mover.goal, outro2.pos) > 0.02 || semVer) { if (semVer) mover.goal = null; ir(mover, outro2.pos, mover.i === nosso && post === 'swing' ? 1.25 : 1.1); }
-    if (iaD(K.pos, V.pos) > 0.4 && parado(outro2) && !outro2.trava) { const c = navPath(m, outro2.pos, mover.pos); ir(outro2, navAt(c, navLen(c) * 0.3), 0.7); }
+    if (!mover.goal || iaD(mover.goal, outro2.pos) > 0.02 || semVer) { if (semVer) mover.goal = null; ir(mover, outro2.pos, mover.i === nosso && post === 'swing' ? 1.4 : 1.3); }
+    // longe um do outro (ou os dois longe da ação): o outro também avança para o encontro
+    if ((iaD(K.pos, V.pos) > 0.22 || Math.min(dK, dV) > 0.25) && !outro2.trava && (parado(outro2) || !outro2.encontro)) {
+      const c = navPath(m, outro2.pos, mover.pos); outro2.encontro = true; ir(outro2, navAt(c, navLen(c) * 0.45), 1.1);
+    }
   }
   function dispara(P, forcado) {
     const { K, V, k, tr } = P;
     evt('tiro', { i: K.i, j: K.j, vi: V.i, vj: V.j, x1: K.pos.x, y1: K.pos.y, x2: V.pos.x, y2: V.pos.y, trade: tr, fb: k === 0, forcado: !!forcado });
-    V.alive = false; V.morto = W.t; V.path = null;
+    V.alive = false; V.morto = W.t; V.path = null; K.encontro = false;
     evt('morte', { i: V.i, j: V.j, x: V.pos.x, y: V.pos.y });
     K.face = Math.atan2(V.pos.y - K.pos.y, V.pos.x - K.pos.x);
     W.lastKill = W.t; W.k++; W.pend = null; K.tag = '';
@@ -421,6 +429,7 @@ function simularRound(cfg) {
   // ---------- plant, retake e final ----------
   function plant() {
     if (!ev.planted || W.plantT !== null || W.k < ev.plantAt) return;
+    if (W.execT === null) executar();   // chegou a hora do plant: o time executa junto
     if (!W.plantador) {
       const cand = vivos(A); if (!cand.length) return;
       W.plantador = cand.sort((a, b) => iaD(a.pos, plantSpot) - iaD(b, plantSpot))[0];
@@ -490,7 +499,7 @@ function simularRound(cfg) {
   for (let passo = 0; passo < 1600 && !fim; passo++) {
     fase();
     // quem está esperando a vez na fila da execução/retake entra
-    for (const a of W.ag) if (a.alive && a.alvoExec && W.t >= a.espera) { ir(a, a.alvoExec, a.job === 'entra' && a.ordem === 0 ? 1.1 : 1); a.alvoExec = null; a.olhar = a.atk ? entradaDefX : sitePt; }
+    for (const a of W.ag) if (a.alive && a.alvoExec && W.t >= a.espera) { ir(a, a.alvoExec, (a.job === 'entra' && a.ordem === 0 ? 1.1 : 1) * (tipo === 'rush' && a.atk ? 1.15 : 1)); a.alvoExec = null; a.olhar = a.atk ? entradaDefX : sitePt; }
     plant(); retake();
     preparaAbate(); resolveAbate();
     for (const a of W.ag) { anda(a); }
