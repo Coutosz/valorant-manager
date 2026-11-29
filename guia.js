@@ -10,7 +10,8 @@ const GUIA = [
   ['A partida', [
     'Antes do jogo, abra o Scouting: veja o win rate de cada mapa dos dois times, como o adversário ataca e defende, e a recomendação de ban e pick.',
     'No veto, banir o mapa forte deles e escolher o seu muda muito o resultado. Depois, escolha a comp de cada mapa: comps do meta e agentes com alta maestria rendem mais.',
-    'Durante o jogo você é o IGL. A cada round decide onde usar a utilitária de info, que bomb atacar, como defender, se faz eco ou force e se libera o pedido de um jogador. Uma leitura certa vence perto de 80% dos rounds; uma errada, uns 25%.',
+    'Durante o jogo você é o IGL e acompanha cada round no minimapa oficial. Primeiro usa a utilitária de info (Espreitador (C) da Fade, Drone Coruja (C) do Sova, Câmera de Vigilância (E) do Cypher...) e vê quantos inimigos tem naquela área. Depois faz a call: bomb e execução (padrão, rush, split, fake ou default lento) ou o setup da defesa, quem vai dominar qual área do mapa e a postura nos duelos (strafe, marcar ponta, swing agressivo ou trade em dupla).',
+    'Uma leitura certa vence perto de 70% dos rounds; uma errada, uns 25%. Mandar alguém dominar um espaço vazio é ganho fácil; onde tem gente, depende do estilo e da mira dele.',
     'Na pausa tática você troca o plano de ataque e de defesa. Cada plano vence alguns e perde para outros. Exemplo: trade em dupla destrói uma defesa agressiva solo, mas rush contra quem joga de retake é ruim.',
   ]],
   ['Treino', [
