@@ -151,8 +151,8 @@ class MapSim {
     const swing = gauss() * 4;
     const alive = [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]];
     const kills = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
-    let planted = false, first = true, winner = -1, saved = -1, lastLoser = -1;
-    const killLog = [];
+    let planted = false, first = true, winner = -1, saved = -1, lastLoser = -1, plantAt = -1;
+    const killLog = [];   // todos os abates do round, em ordem (o mapa ao vivo usa para reproduzir o round)
     while (alive[0].length && alive[1].length) {
       const ua = [0, 1].map(i => alive[i].filter(x => ['Iniciador', 'Controlador'].includes(this.side[i].players[x].role)).length);
       const pickOne = (i) => {
@@ -175,7 +175,8 @@ class MapSim {
       ks.k++; ds.d++; kills[w][kIdx]++;
       ks.cs += 150 + enemiesAlive * 10 + (kills[w][kIdx] > 1 ? 50 : 0);
       ds.cs += Math.floor(Math.random() * 60);
-      if (first) { ks.fk++; first = false; killLog.push({ fb: true, w, kIdx, dIdx }); }
+      killLog.push({ fb: first, w, kIdx, dIdx });
+      if (first) { ks.fk++; first = false; }
       // assistência
       const mates = alive[w].filter(x => x !== kIdx);
       if (mates.length && Math.random() < 0.5) {
@@ -185,7 +186,7 @@ class MapSim {
       alive[l] = alive[l].filter(x => x !== dIdx);
       lastLoser = l;
       // plant
-      if (!planted && alive[atk].length && alive[atk].length >= alive[def].length && Math.random() < 0.45) planted = true;
+      if (!planted && alive[atk].length && alive[atk].length >= alive[def].length && Math.random() < 0.45) { planted = true; plantAt = killLog.length; }
       const aA = alive[atk].length, aD = alive[def].length;
       if (aA && aD) {
         if (planted && aD === 1 && aA >= 3 && Math.random() < 0.5) { saved = def; break; }
@@ -223,7 +224,7 @@ class MapSim {
     this.half[r < 12 ? 0 : 1][winner]++;
     this.momentum[winner]++; this.momentum[loser] = 0;
     if (this.boost[0] > 0) this.boost[0]--; if (this.boost[1] > 0) this.boost[1]--;
-    const ev = { r: r + 1, winner, how, buys, planted, atk, score: [...this.score] };
+    const ev = { r: r + 1, winner, how, buys, planted, plantAt, atk, kills: killLog, score: [...this.score] };
     this.history.push(ev);
 
     if (this.live) this.narrate(ev, killLog, clutchInfo, aceInfo, kills);
