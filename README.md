@@ -1,88 +1,99 @@
 # VALORANT Manager
 
-Jogo de gerenciamento de esports de VALORANT, no navegador, inspirado em Brasfoot e BrasLOL.
-Feito em **HTML, CSS e JavaScript puro**, sem frameworks.
+[![testes](https://github.com/Coutosz/valorant-manager/actions/workflows/testes.yml/badge.svg)](https://github.com/Coutosz/valorant-manager/actions/workflows/testes.yml)
+![JavaScript puro](https://img.shields.io/badge/JavaScript-puro%2C%20sem%20frameworks-f7df1e)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
+
+Jogo de gerenciamento de esports de VALORANT no navegador, inspirado em Brasfoot e BrasLOL.
+Você assume um time real (VCT ou Challengers), monta o elenco, faz o veto, decide as calls como IGL
+e acompanha cada round no minimapa oficial, com os jogadores andando pelos corredores.
+
+Feito em **HTML, CSS e JavaScript puro**, sem frameworks e sem build obrigatório.
+
+![Um round na Haven: execução, rotação, retake e defuse](docs/round.gif)
+
+| Início | Partida ao vivo |
+|---|---|
+| ![Início](docs/inicio.jpg) | ![Partida](docs/partida.jpg) |
+
+## Destaques técnicos
+
+- **IA dos jogadores com pathfinding real.** A grade caminhável de cada um dos 13 mapas é gerada a partir
+  do minimapa oficial (pixel de chão × linha de parede, 128×128, só a maior área conectada). Cada jogador
+  anda por A* de 8 direções com custo maior colado na parede e caminho suavizado por linha de visão.
+  ([`src/ia-round.js`](src/ia-round.js), [`tools/baixar_mapas.py`](tools/baixar_mapas.py))
+- **Comportamento por função e estilo:** o ataque se reúne antes do bomb e entra em fila (entry na frente,
+  trade logo atrás), o lurker pega a rotação, a defesa segura ângulo e só os mais próximos giram, o retake
+  é reunido fora do bomb, quem fica em desvantagem recua.
+- **Separação entre resultado e animação.** O motor ([`src/engine.js`](src/engine.js)) decide o round duelo a
+  duelo (economia, buy, momentum, coletivo, estilo de cada jogador). A IA só coreografa: os abates na tela
+  acontecem exatamente na ordem do motor, e o round é simulado antes e tocado com ritmo variável.
+- **Decisões de IGL calibradas por simulação:** leitura certa vence cerca de 68% dos rounds, errada 25%,
+  aleatória 48% (medido jogando centenas de rounds contra times do mesmo nível).
+- **Áudio sintetizado** com Web Audio (tiro, smoke, flash, plant, defuse, explosão), com níveis medidos
+  por renderização offline para nada estourar.
+
+![Rastros da IA em 6 mapas: ataque em vermelho, defesa em azul, anéis = formação na execução e no retake](docs/ia-rastros.jpg)
 
 ## Funcionalidades
-- 70 times reais (VCT Américas, EMEA, Pacífico, China e Challengers) com elencos da temporada 2026
-- Motor de partida round a round: economia (pistol, eco, force, full buy), duelos, plant/defuse, clutches e ACEs
-- Veto de mapas, escolha de composição por mapa e partida "ao vivo" com narração
-- Meta por evento: tier list de S a F e comps; o Kickoff usa as comps reais da VCT 2026 e cada Masters, Stage e Champions traz um patch novo
-- Sistema de partida do IGL: scouting com win rate por mapa e tendências do adversário, plano tático na pausa (ataque x defesa) e decisões a cada round em duas etapas: a utilitária de info com nome e tecla oficiais (Espreitador (C) da Fade, Drone Coruja (C) do Sova...) e depois a call (bomb + padrão, rush, split, fake ou default lento; setup da defesa; quem domina qual área do mapa; postura: strafe, marcar ponta, swing ou trade em dupla; economia e pedidos dos jogadores)
-- Mapa ao vivo com IA: o minimapa oficial grande na partida jogada e os 10 jogadores como agentes que andam pelos corredores (A* na grade caminhável de cada mapa). O ataque junta e entra em fila (entry e trade), a defesa segura ângulo e gira, o companheiro corre para trocar, o retake é reunido e coordenado, quem fica em desvantagem recua; smokes, flashes, drones, plant, defuse e explosão com som. Os abates seguem exatamente o resultado do motor
-- Maestria e treino de agentes, IGL de cada time e 6 perfis de técnico com sistema de karma
-- Temporada oficial da VCT: Kickoff → Masters Santiago → Stage 1 → Masters London → Stage 2 → Champions (16 times, com Championship Points)
-- Estilo individual de cada jogador (entry kamikaze, isca, lurker agressivo/passivo, âncora, smoke agressivo/passivo, suporte...) e traços (clutcher, trader, sangue frio)
-- Atributos coletivos do time (trade, comunicação, execução, padrões, vantagem, desvantagem, pós-plant, retake, anti-eco, adaptação) treinados em scrims
-- Personalidade de cada jogador (profissional, vaidoso, explosivo, tímido, líder), conversas semanais, química do elenco e coletivas de imprensa antes dos jogos decisivos
-- Academia (base) com jovens promessas fictícias que evoluem e podem ser promovidas ao time principal
-- Burnout: cansaço alto por duas semanas tira o jogador de 1 a 2 semanas, com aviso antes
-- Scrims no estilo BrasLOL 2 (pedido com chance de recusa, bloco de 3 mapas, modos de treino), bootcamp no exterior e solo queue com talentos para profissionalizar
-- Patrocínios, campanhas de marca, empréstimo bancário e eventos de bastidores com decisão
-- Editor de jogadores e times (atributos, time, estilo, salário, caixa, cor) para acompanhar trocas reais
-- 3 slots de save, 16 conquistas e aba com todos os times
-- A sua música em loop (`music/tema.mp3`) e efeitos sonoros suaves
-- Guia do Manager dentro do jogo e balanceamento testado em várias temporadas (OVR, caixa e aposentadoria)
-- Histórico de todas as temporadas (campeões, vices, MVPs), sua carreira e Hall da Fama
-- Twitter com perfis da cena BR (narradores, analistas, streamers) comentando suas vitórias, clutches, scrims e contratações
-- Efeitos sonoros gerados no navegador, animações e destaques de ACE/CLUTCH
-- Mercado de transferências, contratos, finanças, co-stream com streamers, acesso e rebaixamento
+
+- 70 times reais (VCT Américas, EMEA, Pacífico, China e Challengers) com elencos e números da VLR.gg
+- Calendário oficial da VCT: Kickoff → Masters → Stage 1 → Masters → Stage 2 → Champions, com Championship Points
+- Veto de mapas, comps por mapa, meta com tier list de S a F a cada evento
+- Decisões a cada round: utilitária de info com nome e tecla oficiais (ex.: Espreitador (C) da Fade),
+  bomb e execução (padrão, rush, split, fake, default lento), quem domina qual área, postura nos duelos
+- Estilo e personalidade de cada jogador, química, coletivo treinado em scrims, academia, burnout
+- Mercado, contratos, finanças, patrocínios, co-stream, Twitter com a cena BR comentando sua campanha
+- 6 perfis de técnico com karma, conquistas, histórico e Hall da Fama, editor de jogadores e times
+- Design responsivo (desktop e celular) — ![celular](docs/celular.jpg)
 
 ## Como rodar
-Abra o `index.html` no navegador. A carreira fica salva no `localStorage`.
 
-> As imagens (fotos de jogadores, logos e ícones de agentes) pertencem à Riot Games, às organizações e à VLR.gg
-> e não estão no repositório. Para baixá-las na sua máquina (precisa de Python 3):
->
-> ```
-> python tools/baixar_imagens.py
-> python tools/baixar_mapas.py
-> ```
->
-> O segundo baixa os minimapas, as faixas e as telas dos mapas e os ícones das habilidades (valorant-api.com).
-> Sem as imagens o jogo funciona com avatares gerados e mapas desenhados só com os callouts.
-
-### Hospedar (Netlify, GitHub Pages ou qualquer site estático)
+```bash
+python -m http.server 8766      # ou: npm start
+# abra http://localhost:8766
 ```
-python tools/montar_site.py
+
+As imagens (fotos, logos, mapas, agentes) pertencem à Riot Games, às organizações e à VLR.gg e por isso
+não estão no repositório. Para baixá-las na sua máquina (Python 3 + Pillow):
+
+```bash
+python tools/baixar_imagens.py
+python tools/baixar_mapas.py
 ```
-Gera a pasta `dist/` com o jogo pronto (sem a música, que num site público ficaria aberta para download; use `--com-musica` para incluir). No Netlify é só arrastar a pasta `dist/` em https://app.netlify.com/drop.
 
-### Música de tema
-A trilha do jogo é o arquivo `music/tema.mp3`, tocado em loop e com volume baixo. Coloque ali a música que quiser. A pasta `music/` não vai para o repositório, porque músicas têm direitos autorais.
+Sem elas o jogo funciona com avatares gerados e mapas desenhados só com os callouts.
+A trilha é o arquivo `music/tema.mp3` (também fora do repositório).
 
-## Estrutura
-| Arquivo | Conteúdo |
+## Testes
+
+```bash
+npm test
+```
+
+- [`tests/temporada.test.js`](tests/temporada.test.js): joga uma temporada inteira num DOM falso
+  (partidas, scrims, mercado, eventos, saves) e renderiza todas as telas procurando erros.
+- [`tests/ia.test.js`](tests/ia.test.js): roda o motor de verdade em todos os mapas e verifica a IA:
+  ninguém pisa fora do chão, todo abate do motor acontece, plant e final batem e todo tiro tem linha de visão.
+
+Os dois rodam a cada push no GitHub Actions.
+
+## Arquitetura
+
+Tudo é script clássico carregado em ordem pelo [`index.html`](index.html). Cada módulo estende o anterior
+envolvendo funções globais (ex.: `renderLive = function () { ...; _renderLiveAnterior(); }`), o que permitiu
+crescer o jogo em camadas sem bundler.
+
+| Pasta / arquivo | Conteúdo |
 |---|---|
-| `data.js` | Times, jogadores, IGLs, mapas e comps reais |
-| `mapas.js` | Callouts oficiais de cada mapa (posição no minimapa) e nome e tecla das habilidades, em pt-BR |
-| `engine.js` | Simulação de mapa round a round |
-| `game.js` | Carreira: calendário, ligas, mercado, finanças, temporadas |
-| `meta.js` | Meta, comps, maestria de agentes e IGL |
-| `coach.js` | Perfis de técnico e karma |
-| `calendar.js` | Calendário oficial da VCT, chaves e Championship Points |
-| `playstyle.js` | Estilos de jogo, atributos coletivos e scrims |
-| `ui-season.js` | Telas de scrims e competições |
-| `social.js` | Twitter com perfis da cena BR reagindo à carreira |
-| `audio.js` / `ui-fx.js` | Efeitos sonoros gerados com Web Audio, animações |
-| `people.js` | Personalidades, conversas, química e coletivas |
-| `history.js` | Histórico das temporadas e Hall da Fama |
-| `academy.js` | Academia de base e promoção de jovens |
-| `wellbeing.js` | Burnout e substituição automática |
-| `igl.js` | Scouting, planos táticos e decisões do IGL na partida |
-| `ia-round.js` | IA do round: navegação pelos corredores, papéis, execução, trade, retake e recuo |
-| `mapa-ao-vivo.js` | Minimapa grande na partida, reprodução do round com efeitos e som, prévia do plano |
-| `scrims2.js` | Scrims com pedido, bloco de 3 mapas e modos de treino |
-| `extras.js` | Bootcamp, solo queue, patrocínios, marca, empréstimo e eventos |
-| `completo.js` | Slots de save, conquistas e aba de times |
-| `audio2.js` | Música de tema em loop e painel de som |
-| `nav.js` | Menu com abas principais e submenu |
-| `editor.js` | Editor de jogadores e times |
-| `balance.js` | Balanceamento de longo prazo e aposentadoria |
-| `guia.js` | Guia do Manager dentro do jogo |
-| `tools/baixar_imagens.py` | Baixa as imagens de terceiros para `img/` |
-| `tools/montar_site.py` | Monta a pasta `dist/` para hospedar o jogo |
-| `tools/baixar_mapas.py` | Baixa mapas e habilidades oficiais e gera `mapas.js` (inclusive a grade caminhável de cada mapa) |
-| `ui.js` / `style.css` / `design.css` | Interface (o `design.css` é a camada final do sistema visual) |
+| `src/data.js`, `src/mapas.js` | Times, jogadores e comps reais; callouts e grade caminhável dos mapas |
+| `src/engine.js` | Motor de partida round a round |
+| `src/game.js`, `src/calendar.js` | Carreira, ligas, mercado, finanças, calendário da VCT |
+| `src/igl.js` | Scouting, planos táticos e decisões do IGL |
+| `src/ia-round.js`, `src/mapa-ao-vivo.js` | IA do round e reprodução no minimapa com efeitos e som |
+| `src/ui*.js`, `src/style.css`, `src/design.css` | Interface (o `design.css` é a camada final do sistema visual) |
+| demais `src/*.js` | Sistemas do jogo (scrims, academia, Twitter, áudio, conquistas…) |
+| `tools/` | Download de imagens e mapas, montagem do site (`npm run build` → `dist/`) |
+| `tests/` | Testes automatizados |
 
 Projeto de fã, sem vínculo com a Riot Games. Dados de elencos e estatísticas: VLR.gg.

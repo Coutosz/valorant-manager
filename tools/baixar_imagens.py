@@ -67,7 +67,7 @@ def norm(s):
 
 
 def main():
-    data = open(os.path.join(RAIZ, 'data.js'), encoding='utf8').read()
+    data = open(os.path.join(RAIZ, 'src', 'data.js'), encoding='utf8').read()
     times = [{'tag': t, 'name': n, 'nicks': [x.split('|')[0] for x in p.split(';')]}
              for t, n, p in re.findall(r"\{ t:'([^']+)', n:'([^']+)', l:'\w+'.*?p:'([^']*)' \}", data)]
     livres = re.search(r"FREE_AGENTS = \{ m: -?\d+, p: '([^']*)'", data).group(1)
@@ -121,7 +121,7 @@ def main():
             bandeiras[f] = baixar(f'https://flagcdn.com/36x27/{f}.png', 'flags', f)
 
     saida = {'players': jogadores, 'logos': logos, 'flags': {k: v for k, v in bandeiras.items() if v}}
-    open(os.path.join(RAIZ, 'photos.js'), 'w', encoding='utf8').write(
+    open(os.path.join(RAIZ, 'src', 'photos.js'), 'w', encoding='utf8').write(
         '// Fotos, logos e bandeiras salvos localmente em img/ (origem: VLR.gg e flagcdn.com).\n'
         'const VLR_DATA = ' + json.dumps(saida, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print(f"pronto: {sum(1 for p in jogadores.values() if p['img'])} fotos, {len(logos)} logos, {len(saida['flags'])} bandeiras")
