@@ -1,0 +1,12 @@
+{
+  "name": "valorant-manager",
+  "version": "1.0.0",
+  "description": "Jogo de gerenciamento de esports de VALORANT (tier 1 e 2) feito em JavaScript puro, sem frameworks.",
+  "private": true,
+  "scripts": {
+    "test": "node tests/temporada.test.js && node tests/ia.test.js",
+    "start": "python -m http.server 8766",
+    "build": "python tools/montar_site.py"
+  },
+  "license": "MIT"
+}

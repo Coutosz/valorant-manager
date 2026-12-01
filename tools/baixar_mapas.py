@@ -151,7 +151,7 @@ def norm(s):
 
 
 def main():
-    data = open(os.path.join(RAIZ, 'data.js'), encoding='utf8').read()
+    data = open(os.path.join(RAIZ, 'src', 'data.js'), encoding='utf8').read()
     mapas_jogo = re.findall(r"'([^']+)'", re.search(r'const ALL_MAPS = \[([^\]]+)\]', data).group(1))
     bloco = re.search(r'const AGENTS = \{(.*?)\};', data, re.S).group(1)
     agentes = re.findall(r"'([a-z0-9]+)'", bloco)
@@ -213,7 +213,7 @@ def main():
           '// HABIL[agente][tecla] = [nome da habilidade, ícone]. Teclas: Q, E, C e X (ultimate).\n'
           f'const MAPAS = {json.dumps(MAPAS, ensure_ascii=False, separators=(",", ":"))};\n'
           f'const HABIL = {json.dumps(HABIL, ensure_ascii=False, separators=(",", ":"))};\n')
-    open(os.path.join(RAIZ, 'mapas.js'), 'w', encoding='utf8', newline='\n').write(js)
+    open(os.path.join(RAIZ, 'src', 'mapas.js'), 'w', encoding='utf8', newline='\n').write(js)
     print(f'mapas.js: {len(MAPAS)} mapas, {len(HABIL)} agentes')
 
 
